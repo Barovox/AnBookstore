@@ -1,0 +1,20 @@
+# Build
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Bí mật + dữ liệu chạy local
+.env
+logs/
+uploads/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
