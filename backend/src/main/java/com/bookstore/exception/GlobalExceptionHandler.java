@@ -12,16 +12,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.net.URI;
 
 /**
- * Bắt lỗi chung cho các trang HTML (controller thường).
- * Controller KHÔNG tự try/catch: service ném exception, lớp này lo hiển thị.
- * Lỗi không lường trước (500) do Spring Boot tự hiển thị bằng template error/500.html.
+ * Error handling for HTML pages. Controllers don't catch; services throw.
+ * Unexpected errors fall back to templates/error/500.html.
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** Không tìm thấy dữ liệu -> trang 404 kèm thông báo. */
     @ExceptionHandler(NotFoundException.class)
     public ModelAndView handleNotFound(NotFoundException ex) {
         log.warn("Không tìm thấy dữ liệu: {}", ex.getMessage());
@@ -31,9 +29,7 @@ public class GlobalExceptionHandler {
         return view;
     }
 
-    /**
-     * Lỗi nghiệp vụ -> quay lại trang trước đó và hiện thông báo lỗi (flash attribute "errorMessage").
-     */
+    /** Redirect back with a flash "errorMessage". */
     @ExceptionHandler(BusinessException.class)
     public String handleBusiness(BusinessException ex, HttpServletRequest request,
                                  RedirectAttributes redirectAttributes) {
@@ -42,10 +38,7 @@ public class GlobalExceptionHandler {
         return "redirect:" + previousPage(request);
     }
 
-    /**
-     * Lấy đường dẫn trang trước (header Referer). Chỉ chấp nhận link cùng website,
-     * tránh bị lợi dụng để chuyển hướng sang trang lạ.
-     */
+    /** Previous page from the Referer header; same-site only to avoid open redirects. */
     private String previousPage(HttpServletRequest request) {
         String referer = request.getHeader("Referer");
         if (referer == null) {

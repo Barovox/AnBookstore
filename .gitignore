@@ -10,11 +10,11 @@ build/
 .project
 .settings/
 
-# Bí mật + dữ liệu chạy local
+# Secrets and local data
 .env
 logs/
 uploads/
 
-# Hệ điều hành
+# OS
 .DS_Store
 Thumbs.db

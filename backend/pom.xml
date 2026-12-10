@@ -23,7 +23,7 @@
     </properties>
 
     <dependencies>
-        <!-- Web MVC + giao diện Thymeleaf -->
+        <!-- Web MVC + Thymeleaf -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -32,19 +32,19 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
-        <!-- Dùng sec:authorize trong template để ẩn/hiện menu theo role -->
+        <!-- sec:authorize in templates -->
         <dependency>
             <groupId>org.thymeleaf.extras</groupId>
             <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
 
-        <!-- Đăng nhập, phân quyền, BCrypt, CSRF -->
+        <!-- Login, roles, BCrypt, CSRF -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- JPA + validate dữ liệu form -->
+        <!-- JPA + Bean Validation -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -54,7 +54,7 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- PostgreSQL + Flyway (tạo bảng bằng file SQL có đánh số phiên bản) -->
+        <!-- PostgreSQL + Flyway migrations -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
@@ -69,14 +69,14 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Xuất báo cáo Excel (.xlsx) -->
+        <!-- Excel export -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${poi.version}</version>
         </dependency>
 
-        <!-- Test: JUnit 5 + Mockito + công cụ test Spring Security -->
+        <!-- Tests: JUnit 5, Mockito, Spring Security test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

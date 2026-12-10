@@ -1,4 +1,4 @@
-# Profile prod: chạy trên Render. Mọi biến bắt buộc phải được khai báo trên Render.
+# Prod profile (Render). All required env vars must be set on Render.
 spring:
   datasource:
     url: ${DB_URL}
@@ -8,12 +8,12 @@ spring:
     cache: true
 
 server:
-  # Render nhận HTTPS rồi chuyển vào app bằng HTTP -> đọc header X-Forwarded-* để biết request gốc là HTTPS
+  # Render terminates HTTPS; trust X-Forwarded-* headers
   forward-headers-strategy: framework
   servlet:
     session:
       cookie:
-        # Cookie phiên chỉ gửi qua HTTPS
+        # Session cookie over HTTPS only
         secure: true
 
 logging:

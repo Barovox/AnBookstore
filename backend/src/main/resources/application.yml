@@ -1,16 +1,15 @@
-# Cấu hình chung cho mọi môi trường.
-# Thông tin nhạy cảm (DB, mật khẩu) đọc từ biến môi trường hoặc file .env, KHÔNG ghi thẳng vào đây.
+# Shared config. Secrets come from env vars or .env, never hard-coded here.
 spring:
   application:
     name: an-bookstore
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   config:
-    # Đọc file .env (nếu có) như file properties, để chạy local khỏi phải export từng biến
+    # Load .env (if present) as properties
     import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
   jpa:
     hibernate:
-      # Bảng do Flyway tạo, Hibernate chỉ kiểm tra entity có khớp với bảng không
+      # Schema is managed by Flyway; Hibernate only validates
       ddl-auto: validate
   flyway:
     enabled: true
@@ -22,7 +21,7 @@ spring:
 server:
   port: ${PORT:8080}
   error:
-    # Không lộ stacktrace / thông báo lỗi nội bộ ra trình duyệt
+    # Don't expose stack traces or internal errors
     include-stacktrace: never
     include-message: never
   servlet:
@@ -34,12 +33,12 @@ server:
 
 app:
   low-stock:
-    # Sách còn <= số này thì bị coi là sắp hết hàng
+    # Books with stock <= this are low stock
     threshold: ${LOW_STOCK_THRESHOLD:5}
-    # Chạy lúc 8h sáng mỗi ngày (giây phút giờ ngày tháng thứ)
+    # Every day at 08:00 (sec min hour day month weekday)
     cron: "0 0 8 * * *"
   test-accounts:
-    # Bật lên để tự tạo 3 tài khoản test (admin / manager / customer) khi khởi động
+    # Create admin/manager/customer test accounts on startup
     enabled: ${TEST_ACCOUNTS_ENABLED:false}
     admin-password: ${TEST_ADMIN_PASSWORD:}
     manager-password: ${TEST_MANAGER_PASSWORD:}
@@ -50,7 +49,7 @@ logging:
     name: logs/bookstore.log
   logback:
     rollingpolicy:
-      # Xoay vòng file log: mỗi file tối đa 10MB, giữ 14 ngày
+      # Log rotation: 10MB per file, keep 14 days
       max-file-size: 10MB
       max-history: 14
   level:

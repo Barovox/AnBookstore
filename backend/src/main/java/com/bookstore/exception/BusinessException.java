@@ -1,9 +1,6 @@
 package com.bookstore.exception;
 
-/**
- * Ném ra khi vi phạm quy tắc nghiệp vụ, ví dụ: email đã tồn tại, hết hàng, xoá thể loại còn sách.
- * code: mã lỗi ngắn gọn (EMAIL_EXISTS, OUT_OF_STOCK...), message: câu báo lỗi cho người dùng đọc.
- */
+/** Business rule violation: short code (e.g. EMAIL_EXISTS) + user-facing message. */
 public class BusinessException extends RuntimeException {
 
     private final String code;

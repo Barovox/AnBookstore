@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * Bắt lỗi cho các REST API (/api/v1/...): trả về JSON có mã lỗi thay vì trang HTML.
- * Chỉ áp dụng cho class có @RestController và được ưu tiên chạy trước GlobalExceptionHandler.
+ * JSON errors for @RestController classes (/api/v1/...).
+ * Runs before GlobalExceptionHandler.
  */
 @RestControllerAdvice(annotations = RestController.class)
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -28,7 +28,7 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(new ApiError(ex.getCode(), ex.getMessage()));
     }
 
-    /** Tham số sai kiểu, ví dụ from=abc thay vì from=2026-01-31. */
+    /** Wrong parameter type, e.g. from=abc. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleWrongParameter(MethodArgumentTypeMismatchException ex) {
         String message = "Tham số '" + ex.getName() + "' không hợp lệ";
