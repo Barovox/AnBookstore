@@ -1,0 +1,21 @@
+# Profile prod: chạy trên Render. Mọi biến bắt buộc phải được khai báo trên Render.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  thymeleaf:
+    cache: true
+
+server:
+  # Render nhận HTTPS rồi chuyển vào app bằng HTTP -> đọc header X-Forwarded-* để biết request gốc là HTTPS
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # Cookie phiên chỉ gửi qua HTTPS
+        secure: true
+
+logging:
+  level:
+    com.bookstore: INFO

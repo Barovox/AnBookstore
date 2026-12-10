@@ -1,0 +1,57 @@
+# Cấu hình chung cho mọi môi trường.
+# Thông tin nhạy cảm (DB, mật khẩu) đọc từ biến môi trường hoặc file .env, KHÔNG ghi thẳng vào đây.
+spring:
+  application:
+    name: an-bookstore
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    # Đọc file .env (nếu có) như file properties, để chạy local khỏi phải export từng biến
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  jpa:
+    hibernate:
+      # Bảng do Flyway tạo, Hibernate chỉ kiểm tra entity có khớp với bảng không
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 5MB
+
+server:
+  port: ${PORT:8080}
+  error:
+    # Không lộ stacktrace / thông báo lỗi nội bộ ra trình duyệt
+    include-stacktrace: never
+    include-message: never
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+app:
+  low-stock:
+    # Sách còn <= số này thì bị coi là sắp hết hàng
+    threshold: ${LOW_STOCK_THRESHOLD:5}
+    # Chạy lúc 8h sáng mỗi ngày (giây phút giờ ngày tháng thứ)
+    cron: "0 0 8 * * *"
+  test-accounts:
+    # Bật lên để tự tạo 3 tài khoản test (admin / manager / customer) khi khởi động
+    enabled: ${TEST_ACCOUNTS_ENABLED:false}
+    admin-password: ${TEST_ADMIN_PASSWORD:}
+    manager-password: ${TEST_MANAGER_PASSWORD:}
+    customer-password: ${TEST_CUSTOMER_PASSWORD:}
+
+logging:
+  file:
+    name: logs/bookstore.log
+  logback:
+    rollingpolicy:
+      # Xoay vòng file log: mỗi file tối đa 10MB, giữ 14 ngày
+      max-file-size: 10MB
+      max-history: 14
+  level:
+    root: INFO
