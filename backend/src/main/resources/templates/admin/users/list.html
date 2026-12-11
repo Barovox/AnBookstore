@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Quản lý người dùng')}"></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User management')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container py-4">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
-            <li class="breadcrumb-item">Quản trị</li>
-            <li class="breadcrumb-item active" aria-current="page">Người dùng</li>
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item">Admin</li>
+            <li class="breadcrumb-item active" aria-current="page">Users</li>
         </ol>
     </nav>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Quản lý người dùng</h1>
-        <a th:href="@{/admin/users/new}" class="btn btn-primary">+ Tạo tài khoản</a>
+        <h1 class="h3 mb-0">User management</h1>
+        <a th:href="@{/admin/users/new}" class="btn btn-primary">+ New account</a>
     </div>
 
     <div th:replace="~{fragments/layout :: alerts}"></div>
@@ -24,78 +24,78 @@
     <form th:action="@{/admin/users}" method="get" class="card card-body shadow-sm mb-3">
         <div class="row g-2 align-items-end">
             <div class="col-md-4">
-                <label for="keyword" class="form-label">Tìm theo tên hoặc email</label>
+                <label for="keyword" class="form-label">Search by name or email</label>
                 <input type="search" id="keyword" name="keyword" th:value="${keyword}" class="form-control"
                        placeholder="VD: nguyen, @gmail.com" maxlength="100">
             </div>
             <div class="col-6 col-md-2">
-                <label for="role" class="form-label">Vai trò</label>
+                <label for="role" class="form-label">Role</label>
                 <select id="role" name="role" class="form-select">
-                    <option value="">Tất cả</option>
+                    <option value="">All</option>
                     <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label}"
                             th:selected="${r == role}"></option>
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <label for="active" class="form-label">Trạng thái</label>
+                <label for="active" class="form-label">Status</label>
                 <select id="active" name="active" class="form-select">
-                    <option value="">Tất cả</option>
-                    <option value="true" th:selected="${active == true}">Hoạt động</option>
-                    <option value="false" th:selected="${active == false}">Đã khoá</option>
+                    <option value="">All</option>
+                    <option value="true" th:selected="${active == true}">Active</option>
+                    <option value="false" th:selected="${active == false}">Locked</option>
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <label for="createdFrom" class="form-label">Tạo từ ngày</label>
+                <label for="createdFrom" class="form-label">Created from</label>
                 <input type="date" id="createdFrom" name="createdFrom" th:value="${createdFrom}" class="form-control">
             </div>
             <div class="col-6 col-md-2">
-                <label for="createdTo" class="form-label">Đến ngày</label>
+                <label for="createdTo" class="form-label">Created to</label>
                 <input type="date" id="createdTo" name="createdTo" th:value="${createdTo}" class="form-control">
             </div>
             <div class="col-6 col-md-2">
-                <label for="sort" class="form-label">Sắp xếp</label>
+                <label for="sort" class="form-label">Sort by</label>
                 <select id="sort" name="sort" class="form-select">
-                    <option value="newest" th:selected="${sort == 'newest'}">Mới nhất</option>
-                    <option value="oldest" th:selected="${sort == 'oldest'}">Cũ nhất</option>
-                    <option value="name" th:selected="${sort == 'name'}">Tên A–Z</option>
+                    <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                    <option value="oldest" th:selected="${sort == 'oldest'}">Oldest</option>
+                    <option value="name" th:selected="${sort == 'name'}">Name A–Z</option>
                     <option value="email" th:selected="${sort == 'email'}">Email A–Z</option>
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <label for="size" class="form-label">Số dòng</label>
+                <label for="size" class="form-label">Rows</label>
                 <select id="size" name="size" class="form-select">
                     <option th:each="s : ${pageSizes}" th:value="${s}" th:text="${s}" th:selected="${s == size}"></option>
                 </select>
             </div>
             <div class="col-6 col-md-2 d-grid">
-                <button type="submit" class="btn btn-outline-primary">Lọc</button>
+                <button type="submit" class="btn btn-outline-primary">Filter</button>
             </div>
         </div>
     </form>
 
     <div th:if="${users.totalElements == 0}" class="alert alert-light border text-center py-4">
-        Không tìm thấy người dùng nào phù hợp. Hãy thử bỏ bớt bộ lọc.
+        No matching users. Try removing some filters.
     </div>
 
     <div th:if="${users.totalElements > 0}">
         <p class="text-muted small mb-2">
-            Hiển thị
+            Showing
             <strong th:text="${users.number * users.size + 1}">1</strong>–<strong
                 th:text="${users.number * users.size + users.numberOfElements}">10</strong>
-            / <strong th:text="${users.totalElements}">100</strong> người dùng
+            / <strong th:text="${users.totalElements}">100</strong> users
         </p>
 
         <div class="table-responsive">
             <table class="table table-hover align-middle bg-white shadow-sm">
                 <thead class="table-light">
                 <tr>
-                    <th scope="col">Họ tên</th>
+                    <th scope="col">Full name</th>
                     <th scope="col">Email</th>
-                    <th scope="col">SĐT</th>
-                    <th scope="col">Vai trò</th>
-                    <th scope="col">Trạng thái</th>
-                    <th scope="col">Ngày tạo</th>
-                    <th scope="col" class="text-end">Thao tác</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Created</th>
+                    <th scope="col" class="text-end">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -107,22 +107,22 @@
                         <!-- Only employees can switch role (ADMIN <-> MANAGER) -->
                         <form th:if="${u.employee}" th:action="@{/admin/users/employee/{id}/role(id=${u.accountId})}"
                               method="post" class="d-flex gap-1">
-                            <label class="visually-hidden" th:for="'role-' + ${u.key}">Vai trò</label>
+                            <label class="visually-hidden" th:for="'role-' + ${u.key}">Role</label>
                             <select th:id="'role-' + ${u.key}" name="role" class="form-select form-select-sm"
                                     th:disabled="${isMe}">
                                 <option th:each="r : ${employeeRoles}" th:value="${r.name()}" th:text="${r.label}"
                                         th:selected="${r == u.role}"></option>
                             </select>
                             <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${isMe}"
-                                    title="Lưu vai trò mới">Lưu</button>
+                                    title="Save the new role">Save</button>
                         </form>
                         <span th:unless="${u.employee}" class="badge text-bg-light border" th:text="${u.role.label}"></span>
                     </td>
                     <td>
-                        <span th:if="${!u.active}" class="badge text-bg-secondary">Đã khoá</span>
+                        <span th:if="${!u.active}" class="badge text-bg-secondary">Locked</span>
                         <span th:if="${u.active and u.temporarilyLocked}" class="badge text-bg-warning"
-                              title="Nhập sai mật khẩu nhiều lần">Khoá tạm</span>
-                        <span th:if="${u.active and !u.temporarilyLocked}" class="badge text-bg-success">Hoạt động</span>
+                              title="Too many failed logins">Temporarily locked</span>
+                        <span th:if="${u.active and !u.temporarilyLocked}" class="badge text-bg-success">Active</span>
                     </td>
                     <td th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy')}"></td>
                     <td class="text-end">
@@ -131,8 +131,8 @@
                               method="post" class="d-inline">
                             <button type="submit" th:disabled="${isMe}"
                                     th:class="${u.active} ? 'btn btn-sm btn-outline-danger' : 'btn btn-sm btn-outline-success'"
-                                    th:text="${u.active} ? 'Khoá' : 'Mở khoá'"
-                                    th:attr="data-confirm=${u.active} ? 'Khoá tài khoản ' + ${u.email} + '?' : 'Mở khoá tài khoản ' + ${u.email} + '?'">
+                                    th:text="${u.active} ? 'Lock' : 'Unlock'"
+                                    th:attr="data-confirm=${u.active} ? 'Lock account ' + ${u.email} + '?' : 'Unlock account ' + ${u.email} + '?'">
                             </button>
                         </form>
                     </td>

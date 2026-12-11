@@ -1,59 +1,59 @@
 # An Bookstore
 
-Web bán sách trực tuyến – đồ án môn Web Application Development.
+Online bookstore – Web Application Development course project.
 
-## 1. Giới thiệu
-Khách hàng tìm sách, đặt hàng, đánh giá; quản lý cập nhật kho; admin quản lý người dùng và xem báo cáo.
+## 1. Overview
+Customers browse, order and review books; managers update stock; admins manage users and view reports.
 
-## 2. Thành viên và vai trò
-| Thành viên | Phụ trách |
+## 2. Team members and roles
+| Member | Responsibilities |
 |---|---|
-| Người 1 | Khung project, Auth, User, Admin, Báo cáo |
-| Người 2 | Catalog, Review, Database |
-| Người 3 | Cart, Order, Gợi ý sách, Giao diện chung |
+| Person 1 | Project skeleton, Auth, User, Admin, Reports |
+| Person 2 | Catalog, Review, Database |
+| Person 3 | Cart, Order, Recommendations, Shared UI |
 
-## 3. Công nghệ
+## 3. Tech stack
 Java 17 · Spring Boot 3.5.7 · Spring Security · Thymeleaf · Bootstrap 5 · PostgreSQL 16 · Flyway · Apache POI · Chart.js 4
 
-## 4. Yêu cầu cài đặt
+## 4. Requirements
 - JDK 17+
-- Maven 3.9+ (hoặc Maven có sẵn trong IntelliJ)
-- PostgreSQL 14+ hoặc Docker
+- Maven 3.9+ (or the Maven bundled with IntelliJ)
+- PostgreSQL 14+ or Docker
 
-## 5. Cài đặt
+## 5. Setup
 ```bash
-cp .env.example .env        # rồi sửa DB_PASSWORD và các mật khẩu test
-docker compose up -d db     # chạy PostgreSQL bằng Docker
+cp .env.example .env        # then set DB_PASSWORD and the test passwords
+docker compose up -d db     # start PostgreSQL with Docker
 ```
 
-## 6. Biến môi trường
-Xem `.env.example`. Bắt buộc: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+## 6. Environment variables
+See `.env.example`. Required: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 
-## 7. Chạy local
+## 7. Run locally
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-Mở http://localhost:8080
+Open http://localhost:8080
 
-## 8. Chạy test
+## 8. Run tests
 ```bash
 cd backend
 mvn test
 ```
 
-## 9. Hạn chế đã biết
-(cập nhật cuối dự án)
+## 9. Known limitations
+(to be updated at the end of the project)
 
-## 10. Link demo
-(cập nhật sau khi deploy Render)
+## 10. Demo link
+(to be updated after deploying to Render)
 
-## 11. Tài khoản test
-| Vai trò | Email | Mật khẩu |
+## 11. Test accounts
+| Role | Email | Password |
 |---|---|---|
 | Admin | admin@test.com | Admin123! |
 | Manager | manager@test.com | Manager123! |
 | Customer | customer@test.com | Customer123! |
 
-## 12. Ảnh chụp màn hình
-(cập nhật cuối dự án)
+## 12. Screenshots
+(to be updated at the end of the project)

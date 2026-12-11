@@ -87,17 +87,17 @@ public class AdminUserController {
                              Model model,
                              RedirectAttributes redirectAttributes) {
         if (!bindingResult.hasFieldErrors("email") && userService.isEmailTaken(form.getEmail())) {
-            bindingResult.rejectValue("email", "duplicate", "Email này đã được đăng ký");
+            bindingResult.rejectValue("email", "duplicate", "This email is already registered");
         }
         if (!bindingResult.hasFieldErrors("phone") && userService.isPhoneTaken(form.getPhone(), form.getRole())) {
-            bindingResult.rejectValue("phone", "duplicate", "Số điện thoại này đã được đăng ký");
+            bindingResult.rejectValue("phone", "duplicate", "This phone number is already registered");
         }
         if (bindingResult.hasErrors()) {
             model.addAttribute("roles", Role.values());
             return "admin/users/form";
         }
         Account created = userService.createUserByAdmin(form);
-        redirectAttributes.addFlashAttribute("successMessage", "Đã tạo tài khoản " + created.getEmail());
+        redirectAttributes.addFlashAttribute("successMessage", "Created account " + created.getEmail());
         return "redirect:/admin/users";
     }
 
@@ -106,7 +106,7 @@ public class AdminUserController {
     public String toggleLock(@PathVariable String type, @PathVariable Long id,
                              RedirectAttributes redirectAttributes) {
         Account account = userService.toggleActive(AccountType.fromPath(type), id);
-        String message = account.isActive() ? "Đã mở khoá tài khoản " : "Đã khoá tài khoản ";
+        String message = account.isActive() ? "Unlocked account " : "Locked account ";
         redirectAttributes.addFlashAttribute("successMessage", message + account.getEmail());
         return "redirect:/admin/users";
     }
@@ -117,7 +117,7 @@ public class AdminUserController {
                              RedirectAttributes redirectAttributes) {
         Employee employee = userService.changeRole(id, role);
         redirectAttributes.addFlashAttribute("successMessage",
-                "Đã đổi vai trò của " + employee.getEmail() + " thành " + role.getLabel());
+                "Changed the role of " + employee.getEmail() + " to " + role.getLabel());
         return "redirect:/admin/users";
     }
 
