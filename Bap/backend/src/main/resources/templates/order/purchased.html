@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Sách đã mua', ~{::main})}"><main>
+<div class="page-heading"><p class="eyebrow">LỊCH SỬ MUA HÀNG</p><h1>Sách đã mua</h1></div>
+<div class="row g-4" th:if="${!#lists.isEmpty(books)}"><div class="col-6 col-md-4 col-lg-3" th:each="book : ${books}"><article class="book-card h-100"><a class="book-cover" th:href="@{/books/{id}(id=${book.id})}"><img th:if="${book.coverImageUrl != null}" th:src="${book.coverImageUrl}" th:alt="${book.title}"><span th:if="${book.coverImageUrl == null}">AN BOOKSTORE</span></a><div class="p-3"><h2 class="h6" th:text="${book.title}"></h2><div class="small text-muted" th:text="${book.categoryName}"></div><a class="btn btn-outline-primary btn-sm mt-3" th:href="@{/books/{id}(id=${book.id})}">Xem sách / Đánh giá</a></div></article></div></div>
+<div class="empty-state" th:if="${#lists.isEmpty(books)}">Bạn chưa có sách nào ở trạng thái đã giao.</div>
+</main></html>
