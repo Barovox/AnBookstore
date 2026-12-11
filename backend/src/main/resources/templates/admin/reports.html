@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Báo cáo doanh số')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+            <li class="breadcrumb-item">Quản trị</li>
+            <li class="breadcrumb-item active" aria-current="page">Báo cáo</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-3">Báo cáo doanh số theo thể loại</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <form th:action="@{/admin/reports}" method="get" class="card card-body shadow-sm mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="categoryId" class="form-label">Thể loại</label>
+                <select id="categoryId" name="categoryId" class="form-select">
+                    <option value="">Tất cả thể loại</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${c.id == categoryId}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="from" class="form-label">Từ ngày</label>
+                <input type="date" id="from" name="from" th:value="${from}" class="form-control" required>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="to" class="form-label">Đến ngày</label>
+                <input type="date" id="to" name="to" th:value="${to}" class="form-control" required>
+            </div>
+            <div class="col-6 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Xem báo cáo</button>
+            </div>
+            <div class="col-6 col-md-2 d-grid">
+                <a class="btn btn-outline-success"
+                   th:href="@{/admin/reports/export.xlsx(from=${from}, to=${to}, categoryId=${categoryId})}">
+                    Xuất Excel
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Tổng số sách bán</div>
+                    <div class="fs-3 fw-bold" th:text="${#numbers.formatInteger(totalUnits, 1, 'POINT')}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Tổng doanh thu</div>
+                    <div class="fs-3 fw-bold">
+                        <span th:text="${#numbers.formatDecimal(totalRevenue, 1, 'POINT', 0, 'COMMA')}">0</span> đ
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Khoảng thời gian</div>
+                    <div class="fs-5 fw-semibold">
+                        <span th:text="${#temporals.format(from, 'dd/MM/yyyy')}"></span> –
+                        <span th:text="${#temporals.format(to, 'dd/MM/yyyy')}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawn by report.js -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5">Biểu đồ theo thể loại</h2>
+            <div id="chartLoading" class="text-center text-muted py-4" role="status">
+                <div class="spinner-border spinner-border-sm me-2" aria-hidden="true"></div>Đang tải biểu đồ...
+            </div>
+            <div id="chartEmpty" class="alert alert-light border text-center d-none">
+                Không có dữ liệu bán hàng trong khoảng thời gian này.
+            </div>
+            <div id="chartError" class="alert alert-danger d-none" role="alert">
+                Không tải được dữ liệu biểu đồ. Vui lòng thử lại.
+            </div>
+            <div class="position-relative" style="height: 320px">
+                <canvas id="categoryChart" aria-label="Biểu đồ số lượng bán và doanh thu theo thể loại" role="img"
+                        th:data-api-url="@{/api/v1/reports/categories}"
+                        th:data-from="${from}" th:data-to="${to}" th:data-category-id="${categoryId}"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <h2 class="h5">Thể loại bán chạy nhất</h2>
+            <p th:if="${bestSelling.isEmpty()}" class="text-muted">Chưa có dữ liệu.</p>
+            <ol th:unless="${bestSelling.isEmpty()}" class="list-group list-group-numbered">
+                <li th:each="row : ${bestSelling}" class="list-group-item d-flex justify-content-between">
+                    <span th:text="${row.categoryName}"></span>
+                    <span class="badge text-bg-success" th:text="${row.units} + ' cuốn'"></span>
+                </li>
+            </ol>
+        </div>
+        <div class="col-lg-6">
+            <h2 class="h5">Thể loại bán chậm nhất</h2>
+            <p th:if="${slowSelling.isEmpty()}" class="text-muted">Chưa có dữ liệu.</p>
+            <ol th:unless="${slowSelling.isEmpty()}" class="list-group list-group-numbered">
+                <li th:each="row : ${slowSelling}" class="list-group-item d-flex justify-content-between">
+                    <span th:text="${row.categoryName}"></span>
+                    <span class="badge text-bg-secondary" th:text="${row.units} + ' cuốn'"></span>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <h2 class="h5">Chi tiết theo thể loại</h2>
+    <div th:if="${rows.isEmpty()}" class="alert alert-light border text-center py-4">
+        Không có đơn hàng nào trong khoảng thời gian đã chọn.
+    </div>
+    <div th:unless="${rows.isEmpty()}" class="table-responsive mb-4">
+        <table class="table table-hover bg-white shadow-sm">
+            <thead class="table-light">
+            <tr>
+                <th scope="col">Thể loại</th>
+                <th scope="col" class="text-end">Số lượng bán</th>
+                <th scope="col" class="text-end">Doanh thu (đ)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td th:text="${row.categoryName}"></td>
+                <td class="text-end" th:text="${#numbers.formatInteger(row.units, 1, 'POINT')}"></td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.revenue, 1, 'POINT', 0, 'COMMA')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Low stock (same data as LowStockJob) -->
+    <h2 class="h5">Sách sắp hết hàng <small class="text-muted">(tồn kho ≤ mức đặt hàng lại)</small></h2>
+    <p th:if="${lowStockBooks.isEmpty()}" class="text-muted">Không có sách nào sắp hết.</p>
+    <div th:unless="${lowStockBooks.isEmpty()}" class="table-responsive">
+        <table class="table table-sm bg-white shadow-sm">
+            <thead class="table-light">
+            <tr>
+                <th scope="col">Tên sách</th>
+                <th scope="col" class="text-end">Tồn kho</th>
+                <th scope="col" class="text-end">Mức đặt lại</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${lowStockBooks}" th:classappend="${item.quantityOnHand == 0} ? 'table-danger' : 'table-warning'">
+                <td th:text="${item.book.title}"></td>
+                <td class="text-end fw-bold" th:text="${item.quantityOnHand}"></td>
+                <td class="text-end" th:text="${item.reorderLevel}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/report.js}"></script>
+</body>
+</html>
