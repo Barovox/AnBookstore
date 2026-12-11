@@ -9,8 +9,8 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 /**
- * [STUB TẠM - file của Người 2] Tồn kho (bảng book_inventory của Barovox), dùng cho LowStockJob của Người 1.
- * Khi Người 2 merge bản thật thì dùng bản của Người 2, bỏ file này.
+ * [TEMPORARY STUB - Person 2's file] Stock levels (Barovox's book_inventory table), used by Person 1's LowStockJob.
+ * When Person 2 merges the real file, use theirs and delete this one.
  */
 @Entity
 @Table(name = "book_inventory")

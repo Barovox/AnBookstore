@@ -7,8 +7,8 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * [STUB TẠM - file của Người 3] Khoá chính (order_id, book_id) của bảng order_details.
- * Khi Người 3 merge bản thật thì dùng bản của Người 3, bỏ file này.
+ * [TEMPORARY STUB - Person 3's file] Primary key (order_id, book_id) of the order_details table.
+ * When Person 3 merges the real file, use theirs and delete this one.
  */
 @Embeddable
 public class OrderDetailId implements Serializable {

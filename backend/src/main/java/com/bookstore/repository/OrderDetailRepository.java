@@ -11,10 +11,10 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
- * [STUB TẠM - file của Người 3] Có sẵn query sumByCategory để Người 1 chạy thử báo cáo.
- * Quy ước đề xuất: from tính cả, to KHÔNG tính (from <= order_date < to); bỏ đơn Cancelled/Returned;
+ * [TEMPORARY STUB - Person 3's file] Provides sumByCategory so Person 1 can test the report.
+ * Proposed contract: from is inclusive, to is EXCLUSIVE (from <= order_date < to); skip Cancelled/Returned orders;
  * doanh thu = quantity * unit_price * (100 - discount_percent) / 100.
- * Khi Người 3 merge bản thật thì dùng bản của Người 3, bỏ file này.
+ * When Person 3 merges the real file, use theirs and delete this one.
  */
 public interface OrderDetailRepository extends JpaRepository<OrderDetail, OrderDetailId> {
 

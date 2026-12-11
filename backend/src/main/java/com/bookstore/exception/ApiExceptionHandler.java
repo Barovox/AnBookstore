@@ -31,7 +31,7 @@ public class ApiExceptionHandler {
     /** Wrong parameter type, e.g. from=abc. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleWrongParameter(MethodArgumentTypeMismatchException ex) {
-        String message = "Tham số '" + ex.getName() + "' không hợp lệ";
+        String message = "Invalid parameter '" + ex.getName() + "'";
         return ResponseEntity.badRequest().body(new ApiError("INVALID_PARAMETER", message));
     }
 }

@@ -8,8 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * [STUB TẠM - file của Người 2] Chỉ đủ trường để phần báo cáo của Người 1 chạy thử (bảng category của Barovox).
- * Khi Người 2 merge bản thật thì dùng bản của Người 2, bỏ file này.
+ * [TEMPORARY STUB - Person 2's file] Only the fields Person 1's report needs (Barovox's category table).
+ * When Person 2 merges the real file, use theirs and delete this one.
  */
 @Entity
 @Table(name = "category")

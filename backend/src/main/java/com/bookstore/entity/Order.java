@@ -10,8 +10,8 @@ import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
 
 /**
- * [STUB TẠM - file của Người 3] Chỉ đủ trường để query báo cáo chạy thử (bảng sales_order của Barovox).
- * Khi Người 3 merge bản thật thì dùng bản của Người 3, bỏ file này.
+ * [TEMPORARY STUB - Person 3's file] Only the fields the report query needs (Barovox's sales_order table).
+ * When Person 3 merges the real file, use theirs and delete this one.
  */
 @Entity
 @Table(name = "sales_order")

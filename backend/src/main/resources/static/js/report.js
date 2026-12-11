@@ -38,14 +38,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     datasets: [
                         {
                             type: 'bar',
-                            label: 'Số lượng bán (cuốn)',
+                            label: 'Units sold (books)',
                             data: rows.map(function (row) { return row.units; }),
                             backgroundColor: 'rgba(13, 110, 253, 0.7)',
                             yAxisID: 'yUnits'
                         },
                         {
                             type: 'line',
-                            label: 'Doanh thu (đ)',
+                            label: 'Revenue (VND)',
                             data: rows.map(function (row) { return row.revenue; }),
                             borderColor: 'rgb(25, 135, 84)',
                             backgroundColor: 'rgb(25, 135, 84)',
@@ -58,9 +58,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     maintainAspectRatio: false,
                     scales: {
                         yUnits: { type: 'linear', position: 'left', beginAtZero: true,
-                            title: { display: true, text: 'Cuốn' } },
+                            title: { display: true, text: 'Books' } },
                         yRevenue: { type: 'linear', position: 'right', beginAtZero: true,
-                            grid: { drawOnChartArea: false }, title: { display: true, text: 'VNĐ' } }
+                            grid: { drawOnChartArea: false }, title: { display: true, text: 'VND' } }
                     }
                 }
             });

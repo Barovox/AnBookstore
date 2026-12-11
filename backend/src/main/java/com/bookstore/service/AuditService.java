@@ -54,13 +54,13 @@ public class AuditService {
      */
     public void log(String action, String entity, Long entityId) {
         if (!ACTIONS.contains(action)) {
-            throw new IllegalArgumentException("Action audit không hợp lệ: " + action);
+            throw new IllegalArgumentException("Invalid audit action: " + action);
         }
         Account actor = findLoggedInAccount();
         auditLogRepository.save(new AuditLog(actor, action, entity, entityId));
 
         String actorName = actor == null ? "SYSTEM" : actor.getEmail();
-        log.info("AUDIT {} {}#{} bởi {}", action, entity, entityId, actorName);
+        log.info("AUDIT {} {}#{} by {}", action, entity, entityId, actorName);
     }
 
     /** Filter by action and entity (blank = any), newest first. */

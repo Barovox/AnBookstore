@@ -59,7 +59,7 @@ public class ReportService {
     public List<CategorySales> getCategorySales(LocalDate from, LocalDate to, Long categoryId) {
         // from must not be after to
         if (from.isAfter(to)) {
-            throw new BusinessException("INVALID_DATE_RANGE", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc");
+            throw new BusinessException("INVALID_DATE_RANGE", "Start date must be on or before the end date");
         }
 
         // [from 00:00, (to + 1 day) 00:00)
@@ -110,7 +110,7 @@ public class ReportService {
         try (XSSFWorkbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
 
-            Sheet sheet = workbook.createSheet("Doanh so theo the loai");
+            Sheet sheet = workbook.createSheet("Sales by category");
 
             Font boldFont = workbook.createFont();
             boldFont.setBold(true);
@@ -121,10 +121,10 @@ public class ReportService {
 
             Row titleRow = sheet.createRow(0);
             Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("BÁO CÁO DOANH SỐ THEO THỂ LOẠI (" + from + " đến " + to + ")");
+            titleCell.setCellValue("SALES BY CATEGORY (" + from + " to " + to + ")");
             titleCell.setCellStyle(boldStyle);
 
-            String[] headers = {"STT", "Thể loại", "Số lượng bán", "Doanh thu (VNĐ)"};
+            String[] headers = {"No.", "Category", "Units sold", "Revenue (VND)"};
             Row headerRow = sheet.createRow(2);
             for (int i = 0; i < headers.length; i++) {
                 Cell cell = headerRow.createCell(i);
@@ -152,7 +152,7 @@ public class ReportService {
                 int lastDataRow = rowIndex;
                 Row totalRow = sheet.createRow(rowIndex);
                 Cell labelCell = totalRow.createCell(1);
-                labelCell.setCellValue("Tổng cộng");
+                labelCell.setCellValue("Total");
                 labelCell.setCellStyle(boldStyle);
                 Cell totalUnits = totalRow.createCell(2);
                 totalUnits.setCellFormula("SUM(C" + firstDataRow + ":C" + lastDataRow + ")");
@@ -171,7 +171,7 @@ public class ReportService {
             workbook.write(output);
             return output.toByteArray();
         } catch (IOException e) {
-            throw new BusinessException("EXPORT_FAILED", "Không thể tạo file Excel, vui lòng thử lại");
+            throw new BusinessException("EXPORT_FAILED", "Could not create the Excel file, please try again");
         }
     }
 
@@ -184,6 +184,6 @@ public class ReportService {
                 .filter(category -> category.getId().equals(categoryId))
                 .map(Category::getName)
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy thể loại #" + categoryId));
+                .orElseThrow(() -> new NotFoundException("Category not found: #" + categoryId));
     }
 }

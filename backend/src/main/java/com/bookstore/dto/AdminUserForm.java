@@ -10,27 +10,27 @@ import jakarta.validation.constraints.Size;
 /** Role CUSTOMER creates a customer; ADMIN/MANAGER create an employee. */
 public class AdminUserForm {
 
-    @NotBlank(message = "Vui lòng nhập họ")
-    @Size(max = 100, message = "Họ tối đa 100 ký tự")
+    @NotBlank(message = "Please enter the last name")
+    @Size(max = 100, message = "Last name must be at most 100 characters")
     private String lastName;
 
-    @NotBlank(message = "Vui lòng nhập tên")
-    @Size(max = 100, message = "Tên tối đa 100 ký tự")
+    @NotBlank(message = "Please enter the first name")
+    @Size(max = 100, message = "First name must be at most 100 characters")
     private String firstName;
 
-    @NotBlank(message = "Vui lòng nhập email")
-    @Email(message = "Email không đúng định dạng")
-    @Size(max = 254, message = "Email quá dài")
+    @NotBlank(message = "Please enter the email")
+    @Email(message = "Invalid email format")
+    @Size(max = 254, message = "Email is too long")
     private String email;
 
     @Pattern(regexp = ValidationRules.PHONE_REGEX, message = ValidationRules.PHONE_MESSAGE)
     private String phone;
 
-    @NotBlank(message = "Vui lòng nhập mật khẩu")
+    @NotBlank(message = "Please enter a password")
     @Pattern(regexp = ValidationRules.STRONG_PASSWORD_REGEX, message = ValidationRules.STRONG_PASSWORD_MESSAGE)
     private String password;
 
-    @NotNull(message = "Vui lòng chọn vai trò")
+    @NotNull(message = "Please choose a role")
     private Role role = Role.CUSTOMER;
 
     public String getLastName() {

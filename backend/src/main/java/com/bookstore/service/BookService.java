@@ -8,8 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * [STUB TẠM - file của Người 2] Chỉ có hàm Người 1 cần.
- * Cần nhờ Người 2 thêm hàm findLowStock() vào BookService thật.
+ * [TEMPORARY STUB - Person 2's file] Only what Person 1 needs.
+ * Person 2 needs to add findLowStock() to the real BookService.
  */
 @Service
 @Transactional(readOnly = true)
@@ -21,7 +21,7 @@ public class BookService {
         this.bookInventoryRepository = bookInventoryRepository;
     }
 
-    /** Sách có quantity_on_hand <= reorder_level, ít nhất lên đầu. */
+    /** Books with quantity_on_hand <= reorder_level, lowest first. */
     public List<BookInventory> findLowStock() {
         return bookInventoryRepository.findLowStock();
     }

@@ -26,13 +26,13 @@ public class LowStockJob {
         List<BookInventory> lowStockBooks = reportService.getLowStockBooks();
 
         if (lowStockBooks.isEmpty()) {
-            log.info("Kiểm tra tồn kho: không có sách nào sắp hết");
+            log.info("Stock check: no books are running low");
             return;
         }
 
-        log.warn("Có {} đầu sách chạm mức đặt hàng lại", lowStockBooks.size());
+        log.warn("{} book(s) at or below their reorder level", lowStockBooks.size());
         for (BookInventory item : lowStockBooks) {
-            log.warn("Sắp hết hàng: '{}' (id={}) còn {} cuốn, mức đặt lại {}", item.getBook().getTitle(),
+            log.warn("Low stock: '{}' (id={}) has {} left, reorder level {}", item.getBook().getTitle(),
                     item.getBookId(), item.getQuantityOnHand(), item.getReorderLevel());
         }
     }

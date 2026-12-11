@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * [STUB TẠM - file của Người 2] Chỉ có hàm Người 1 cần (findAll cho ô lọc thể loại).
- * Khi Người 2 merge bản thật thì dùng bản của Người 2, bỏ file này.
+ * [TEMPORARY STUB - Person 2's file] Only what Person 1 needs (findAll for the category filter).
+ * When Person 2 merges the real file, use theirs and delete this one.
  */
 @Service
 @Transactional(readOnly = true)

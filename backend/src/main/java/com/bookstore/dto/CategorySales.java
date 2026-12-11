@@ -3,9 +3,9 @@ package com.bookstore.dto;
 import java.math.BigDecimal;
 
 /**
- * [STUB TẠM - file của Người 3] DTO kết quả query sumByCategory theo hợp đồng của nhóm:
+ * [TEMPORARY STUB - Person 3's file] Result DTO of sumByCategory, as agreed by the team:
  * CategorySales(categoryName, units, revenue).
- * Khi Người 3 merge bản thật thì dùng bản của Người 3, bỏ file này.
+ * When Person 3 merges the real file, use theirs and delete this one.
  */
 public record CategorySales(String categoryName, Long units, BigDecimal revenue) {
 }

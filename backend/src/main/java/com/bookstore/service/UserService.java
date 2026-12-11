@@ -79,14 +79,14 @@ public class UserService {
     @Transactional(readOnly = true)
     public Account getCurrentUser() {
         return findAccount(currentEmail())
-                .orElseThrow(() -> new AccessDeniedException("Tài khoản không tồn tại"));
+                .orElseThrow(() -> new AccessDeniedException("Account does not exist"));
     }
 
     /** Logged-in customer, e.g. for cart and orders. */
     @Transactional(readOnly = true)
     public Customer getCurrentCustomer() {
         return customerRepository.findByEmail(currentEmail())
-                .orElseThrow(() -> new AccessDeniedException("Chức năng này chỉ dành cho khách hàng"));
+                .orElseThrow(() -> new AccessDeniedException("This feature is only for customers"));
     }
 
     /** Looks in employee first, then customer. */
@@ -134,7 +134,7 @@ public class UserService {
     public Account createAccount(String lastName, String firstName, String email, String phone,
                                  String rawPassword, Role role) {
         if (role == null) {
-            throw new BusinessException("INVALID_ROLE", "Vai trò không hợp lệ");
+            throw new BusinessException("INVALID_ROLE", "Invalid role");
         }
         if (role == Role.CUSTOMER) {
             return createCustomer(lastName, firstName, email, phone, null, rawPassword);
@@ -156,7 +156,7 @@ public class UserService {
         customer.setActive(true);
 
         Customer saved = customerRepository.save(customer);
-        log.info("Tạo khách hàng mới id={}", saved.getId());
+        log.info("Created customer id={}", saved.getId());
         return saved;
     }
 
@@ -174,7 +174,7 @@ public class UserService {
         employee.setActive(true);
 
         Employee saved = employeeRepository.save(employee);
-        log.info("Tạo nhân viên mới id={} role={}", saved.getId(), role);
+        log.info("Created employee id={} role={}", saved.getId(), role);
         return saved;
     }
 
@@ -182,10 +182,10 @@ public class UserService {
     private String checkNewAccount(String email, String phone, Role role) {
         String normalizedEmail = normalizeEmail(email);
         if (isEmailTaken(normalizedEmail)) {
-            throw new BusinessException("EMAIL_EXISTS", "Email " + normalizedEmail + " đã được sử dụng");
+            throw new BusinessException("EMAIL_EXISTS", "Email " + normalizedEmail + " is already in use");
         }
         if (isPhoneTaken(phone, role)) {
-            throw new BusinessException("PHONE_EXISTS", "Số điện thoại " + phone.trim() + " đã được sử dụng");
+            throw new BusinessException("PHONE_EXISTS", "Phone number " + phone.trim() + " is already in use");
         }
         return normalizedEmail;
     }
@@ -197,7 +197,7 @@ public class UserService {
         String phone = blankToNull(form.getPhone());
 
         if (phone != null && isPhoneUsedByOther(account, phone)) {
-            throw new BusinessException("PHONE_EXISTS", "Số điện thoại " + phone + " đã được sử dụng");
+            throw new BusinessException("PHONE_EXISTS", "Phone number " + phone + " is already in use");
         }
 
         account.setLastName(form.getLastName().trim());
@@ -214,16 +214,16 @@ public class UserService {
 
         // Current password must match
         if (!passwordEncoder.matches(form.getCurrentPassword(), account.getPasswordHash())) {
-            throw new BusinessException("WRONG_PASSWORD", "Mật khẩu hiện tại không đúng");
+            throw new BusinessException("WRONG_PASSWORD", "Current password is incorrect");
         }
         // New password must differ from the current one
         if (passwordEncoder.matches(form.getNewPassword(), account.getPasswordHash())) {
-            throw new BusinessException("SAME_PASSWORD", "Mật khẩu mới phải khác mật khẩu hiện tại");
+            throw new BusinessException("SAME_PASSWORD", "New password must be different from the current one");
         }
 
         account.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
         save(account);
-        log.info("{} id={} đã đổi mật khẩu", account.getAccountType(), account.getId());
+        log.info("{} id={} changed password", account.getAccountType(), account.getId());
     }
 
     // ===== Admin: user management =====
@@ -233,7 +233,7 @@ public class UserService {
     public Page<AccountView> searchUsers(String keyword, Role role, Boolean active,
                                          LocalDate createdFrom, LocalDate createdTo, Pageable pageable) {
         if (createdFrom != null && createdTo != null && createdFrom.isAfter(createdTo)) {
-            throw new BusinessException("INVALID_DATE_RANGE", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc");
+            throw new BusinessException("INVALID_DATE_RANGE", "Start date must be on or before the end date");
         }
         Specification<AccountView> spec = (root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
@@ -266,13 +266,13 @@ public class UserService {
         Optional<? extends Account> found = type == AccountType.CUSTOMER
                 ? customerRepository.findById(id)
                 : employeeRepository.findById(id);
-        return found.orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản #" + id));
+        return found.orElseThrow(() -> new NotFoundException("Account not found: #" + id));
     }
 
     /** Lock/unlock (soft delete via is_active). */
     public Account toggleActive(AccountType type, Long id) {
         Account account = getById(type, id);
-        ensureNotSelf(account, "CANNOT_LOCK_SELF", "Bạn không thể tự khoá tài khoản của mình");
+        ensureNotSelf(account, "CANNOT_LOCK_SELF", "You cannot lock your own account");
 
         boolean nowActive = !account.isActive();
         if (account instanceof Customer customer) {
@@ -292,10 +292,10 @@ public class UserService {
     /** Only employees have a changeable role: ADMIN <-> MANAGER. */
     public Employee changeRole(Long employeeId, Role newRole) {
         if (newRole != Role.ADMIN && newRole != Role.MANAGER) {
-            throw new BusinessException("INVALID_ROLE", "Nhân viên chỉ có vai trò Quản trị viên hoặc Quản lý");
+            throw new BusinessException("INVALID_ROLE", "Employees can only be Administrator or Manager");
         }
         Employee employee = (Employee) getById(AccountType.EMPLOYEE, employeeId);
-        ensureNotSelf(employee, "CANNOT_CHANGE_OWN_ROLE", "Bạn không thể tự đổi vai trò của mình");
+        ensureNotSelf(employee, "CANNOT_CHANGE_OWN_ROLE", "You cannot change your own role");
 
         employee.setRole(newRole);
         employeeRepository.save(employee);
@@ -334,7 +334,7 @@ public class UserService {
             lock.setLockedUntil(OffsetDateTime.now().plusMinutes(LOCK_MINUTES));
             lock.setFailedCount(0);
             loginLockRepository.save(lock);
-            log.warn("Khoá tạm {} phút tài khoản {} do sai mật khẩu {} lần",
+            log.warn("Locked account for {} minutes: {} after {} failed logins",
                     LOCK_MINUTES, normalizedEmail, MAX_FAILED_ATTEMPTS);
             return true;
         }
@@ -354,7 +354,7 @@ public class UserService {
     private String currentEmail() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
-            throw new AccessDeniedException("Bạn cần đăng nhập để thực hiện thao tác này");
+            throw new AccessDeniedException("You must be logged in to do this");
         }
         return auth.getName();
     }

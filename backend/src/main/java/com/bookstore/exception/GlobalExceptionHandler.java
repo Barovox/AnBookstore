@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
     public ModelAndView handleNotFound(NotFoundException ex) {
-        log.warn("Không tìm thấy dữ liệu: {}", ex.getMessage());
+        log.warn("Not found: {}", ex.getMessage());
         ModelAndView view = new ModelAndView("error/404");
         view.addObject("message", ex.getMessage());
         view.setStatus(HttpStatus.NOT_FOUND);
@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public String handleBusiness(BusinessException ex, HttpServletRequest request,
                                  RedirectAttributes redirectAttributes) {
-        log.warn("Lỗi nghiệp vụ [{}]: {}", ex.getCode(), ex.getMessage());
+        log.warn("Business error [{}]: {}", ex.getCode(), ex.getMessage());
         redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         return "redirect:" + previousPage(request);
     }
