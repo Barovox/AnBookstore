@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nhật ký thao tác')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+            <li class="breadcrumb-item">Quản trị</li>
+            <li class="breadcrumb-item active" aria-current="page">Nhật ký thao tác</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-3">Nhật ký thao tác</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <form th:action="@{/admin/audit}" method="get" class="card card-body shadow-sm mb-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label for="action" class="form-label">Hành động</label>
+                <select id="action" name="action" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${a == action}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-md-4">
+                <label for="entity" class="form-label">Đối tượng</label>
+                <input type="text" id="entity" name="entity" th:value="${entity}" class="form-control"
+                       placeholder="VD: Book, Order, Customer" maxlength="50">
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="size" class="form-label">Số dòng</label>
+                <select id="size" name="size" class="form-select">
+                    <option th:each="s : ${pageSizes}" th:value="${s}" th:text="${s}" th:selected="${s == size}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-primary">Lọc</button>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${logs.totalElements == 0}" class="alert alert-light border text-center py-4">
+        Chưa có thao tác nào được ghi lại.
+    </div>
+
+    <div th:if="${logs.totalElements > 0}">
+        <p class="text-muted small mb-2">
+            Hiển thị
+            <strong th:text="${logs.number * logs.size + 1}">1</strong>–<strong
+                th:text="${logs.number * logs.size + logs.numberOfElements}">20</strong>
+            / <strong th:text="${logs.totalElements}">100</strong> dòng
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle bg-white shadow-sm">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Thời gian</th>
+                    <th scope="col">Người thực hiện</th>
+                    <th scope="col">Hành động</th>
+                    <th scope="col">Đối tượng</th>
+                    <th scope="col">ID</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs.content}">
+                    <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                    <td th:text="${log.actor != null} ? ${log.actor.email} + ' (' + ${log.actor.role.label} + ')' : 'Hệ thống'"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${log.action == 'CREATE'} ? 'text-bg-success'
+                                            : (${log.action == 'DELETE'} ? 'text-bg-danger'
+                                            : (${log.action == 'STATUS'} ? 'text-bg-warning' : 'text-bg-info'))"
+                              th:text="${log.action}"></span>
+                    </td>
+                    <td th:text="${log.entityName}"></td>
+                    <td th:text="${log.entityId} ?: '—'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:replace="~{fragments/layout :: pagination(${logs}, ${baseUrl})}"></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
