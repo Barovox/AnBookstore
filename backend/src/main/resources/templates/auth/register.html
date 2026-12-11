@@ -16,17 +16,25 @@
             </div>
 
             <form th:action="@{/register}" th:object="${form}" method="post" class="card card-body shadow-sm">
-                <div class="mb-3">
-                    <label for="fullName" class="form-label">Họ tên <span class="text-danger">*</span></label>
-                    <input type="text" th:field="*{fullName}" class="form-control" th:errorclass="is-invalid"
-                           required maxlength="100" autocomplete="name">
-                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                <div class="row g-2">
+                    <div class="col-sm-7 mb-3">
+                        <label for="lastName" class="form-label">Họ và tên đệm <span class="text-danger">*</span></label>
+                        <input type="text" th:field="*{lastName}" class="form-control" th:errorclass="is-invalid"
+                               required maxlength="100" autocomplete="family-name">
+                        <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                    </div>
+                    <div class="col-sm-5 mb-3">
+                        <label for="firstName" class="form-label">Tên <span class="text-danger">*</span></label>
+                        <input type="text" th:field="*{firstName}" class="form-control" th:errorclass="is-invalid"
+                               required maxlength="100" autocomplete="given-name">
+                        <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                    </div>
                 </div>
 
                 <div class="mb-3">
                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
                     <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid"
-                           required maxlength="255" autocomplete="email">
+                           required maxlength="254" autocomplete="email">
                     <div class="invalid-feedback" th:errors="*{email}"></div>
                 </div>
 
@@ -35,6 +43,12 @@
                     <input type="tel" th:field="*{phone}" class="form-control" th:errorclass="is-invalid"
                            pattern="0[0-9]{9,10}" title="Bắt đầu bằng 0, gồm 10–11 chữ số" autocomplete="tel">
                     <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="dateOfBirth" class="form-label">Ngày sinh</label>
+                    <input type="date" th:field="*{dateOfBirth}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
                 </div>
 
                 <!-- No th:field: never refill the password after errors -->

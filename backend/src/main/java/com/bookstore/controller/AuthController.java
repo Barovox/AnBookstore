@@ -1,6 +1,7 @@
 package com.bookstore.controller;
 
 import com.bookstore.dto.RegisterForm;
+import com.bookstore.entity.Role;
 import com.bookstore.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -51,9 +52,12 @@ public class AuthController {
     public String register(@Valid @ModelAttribute("form") RegisterForm form,
                            BindingResult bindingResult,
                            RedirectAttributes redirectAttributes) {
-        // Check duplicate email first so the error shows under the email field
+        // Check duplicates first so the errors show under the email/phone fields
         if (!bindingResult.hasFieldErrors("email") && userService.isEmailTaken(form.getEmail())) {
             bindingResult.rejectValue("email", "duplicate", "Email này đã được đăng ký");
+        }
+        if (!bindingResult.hasFieldErrors("phone") && userService.isPhoneTaken(form.getPhone(), Role.CUSTOMER)) {
+            bindingResult.rejectValue("phone", "duplicate", "Số điện thoại này đã được đăng ký");
         }
 
         // On errors, show the form again (password fields are not refilled)
