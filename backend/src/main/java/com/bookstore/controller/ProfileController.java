@@ -42,7 +42,7 @@ public class ProfileController {
             return "profile/index";
         }
         userService.updateProfile(form);
-        redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật hồ sơ.");
+        redirectAttributes.addFlashAttribute("successMessage", "Profile updated.");
         return "redirect:/profile";
     }
 
@@ -61,7 +61,7 @@ public class ProfileController {
         }
         // Wrong current password -> BusinessException -> GlobalExceptionHandler
         userService.changePassword(form);
-        redirectAttributes.addFlashAttribute("successMessage", "Đổi mật khẩu thành công.");
+        redirectAttributes.addFlashAttribute("successMessage", "Password changed.");
         return "redirect:/profile";
     }
 }

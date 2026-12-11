@@ -42,7 +42,7 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
             errorCode = lockedNow ? "locked" : "bad";
         }
 
-        log.warn("Đăng nhập thất bại ({}) từ IP {}", errorCode, request.getRemoteAddr());
+        log.warn("Login failed ({}) from IP {}", errorCode, request.getRemoteAddr());
         response.sendRedirect(request.getContextPath() + "/login?error=" + errorCode);
     }
 }

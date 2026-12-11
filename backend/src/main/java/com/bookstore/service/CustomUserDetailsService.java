@@ -19,7 +19,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Account account = userService.findAccount(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy tài khoản"));
+                .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
 
         return org.springframework.security.core.userdetails.User
                 .withUsername(account.getEmail())

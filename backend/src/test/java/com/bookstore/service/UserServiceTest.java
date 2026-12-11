@@ -106,7 +106,7 @@ class UserServiceTest {
         verify(customerRepository).save(saved.capture());
         Customer customer = saved.getValue();
         assertEquals("an@gmail.com", customer.getEmail());
-        assertEquals("Nguyễn Văn", customer.getLastName());
+        assertEquals("Nguyen Van", customer.getLastName());
         assertEquals("An", customer.getFirstName());
         assertEquals(Role.CUSTOMER, customer.getRole());
         assertTrue(customer.isActive());
@@ -118,8 +118,8 @@ class UserServiceTest {
     @Test
     void createUserByAdmin_managerRole_savesEmployee() {
         AdminUserForm form = new AdminUserForm();
-        form.setLastName("Trần");
-        form.setFirstName("Bình");
+        form.setLastName("Tran");
+        form.setFirstName("Binh");
         form.setEmail("binh@shop.vn");
         form.setPassword("Secret@123");
         form.setRole(Role.MANAGER);
@@ -203,7 +203,7 @@ class UserServiceTest {
 
     private RegisterForm registerForm(String email) {
         RegisterForm form = new RegisterForm();
-        form.setLastName("Nguyễn Văn");
+        form.setLastName("Nguyen Van");
         form.setFirstName("An");
         form.setEmail(email);
         form.setPassword("Secret@123");

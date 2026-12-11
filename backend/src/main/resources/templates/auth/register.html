@@ -1,30 +1,30 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Đăng ký')}"></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-            <h1 class="h3 mb-4">Tạo tài khoản</h1>
+            <h1 class="h3 mb-4">Create an account</h1>
 
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
             <div th:if="${#fields.hasErrors('${form.*}')}" class="alert alert-danger" role="alert">
-                Vui lòng sửa các ô được đánh dấu đỏ bên dưới.
+                Please fix the fields marked in red below.
             </div>
 
             <form th:action="@{/register}" th:object="${form}" method="post" class="card card-body shadow-sm">
                 <div class="row g-2">
                     <div class="col-sm-7 mb-3">
-                        <label for="lastName" class="form-label">Họ và tên đệm <span class="text-danger">*</span></label>
+                        <label for="lastName" class="form-label">Last name <span class="text-danger">*</span></label>
                         <input type="text" th:field="*{lastName}" class="form-control" th:errorclass="is-invalid"
                                required maxlength="100" autocomplete="family-name">
                         <div class="invalid-feedback" th:errors="*{lastName}"></div>
                     </div>
                     <div class="col-sm-5 mb-3">
-                        <label for="firstName" class="form-label">Tên <span class="text-danger">*</span></label>
+                        <label for="firstName" class="form-label">First name <span class="text-danger">*</span></label>
                         <input type="text" th:field="*{firstName}" class="form-control" th:errorclass="is-invalid"
                                required maxlength="100" autocomplete="given-name">
                         <div class="invalid-feedback" th:errors="*{firstName}"></div>
@@ -39,33 +39,33 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="phone" class="form-label">Số điện thoại</label>
+                    <label for="phone" class="form-label">Phone number</label>
                     <input type="tel" th:field="*{phone}" class="form-control" th:errorclass="is-invalid"
-                           pattern="0[0-9]{9,10}" title="Bắt đầu bằng 0, gồm 10–11 chữ số" autocomplete="tel">
+                           pattern="0[0-9]{9,10}" title="Starts with 0, 10–11 digits" autocomplete="tel">
                     <div class="invalid-feedback" th:errors="*{phone}"></div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="dateOfBirth" class="form-label">Ngày sinh</label>
+                    <label for="dateOfBirth" class="form-label">Date of birth</label>
                     <input type="date" th:field="*{dateOfBirth}" class="form-control" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
                 </div>
 
                 <!-- No th:field: never refill the password after errors -->
                 <div class="mb-3">
-                    <label for="password" class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                    <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
                     <input type="password" id="password" name="password" class="form-control"
                            th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
                            required minlength="8" maxlength="64" autocomplete="new-password"
                            aria-describedby="passwordHelp">
                     <div id="passwordHelp" class="form-text">
-                        8–64 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
+                        8–64 characters with uppercase, lowercase, a digit and a special character.
                     </div>
                     <div class="invalid-feedback" th:errors="*{password}"></div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="confirmPassword" class="form-label">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                    <label for="confirmPassword" class="form-label">Confirm password <span class="text-danger">*</span></label>
                     <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
                            th:classappend="${#fields.hasErrors('passwordConfirmed') or #fields.hasErrors('confirmPassword')} ? 'is-invalid'"
                            required autocomplete="new-password">
@@ -73,11 +73,11 @@
                     <div class="invalid-feedback" th:errors="*{passwordConfirmed}"></div>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
+                <button type="submit" class="btn btn-primary w-100">Sign up</button>
             </form>
 
             <p class="mt-3 text-center">
-                Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a>
+                Already have an account? <a th:href="@{/login}">Log in</a>
             </p>
         </div>
     </div>

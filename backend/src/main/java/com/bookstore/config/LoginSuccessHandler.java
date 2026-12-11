@@ -29,7 +29,7 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws ServletException, IOException {
         userService.recordLoginSuccess(authentication.getName());
-        log.info("Đăng nhập thành công: {}", authentication.getName());
+        log.info("Login succeeded: {}", authentication.getName());
         super.onAuthenticationSuccess(request, response, authentication);
     }
 }

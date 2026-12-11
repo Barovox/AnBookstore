@@ -15,7 +15,7 @@
     <artifactId>an-bookstore</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>An Bookstore</name>
-    <description>Web bán sách - đồ án môn Web Application Development</description>
+    <description>Online bookstore - Web Application Development course project</description>
 
     <properties>
         <java.version>17</java.version>

@@ -37,19 +37,19 @@ public class TestAccountInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        createIfMissing("admin@test.com", "Quản trị", "Viên", adminPassword, Role.ADMIN);
-        createIfMissing("manager@test.com", "Quản lý", "Cửa hàng", managerPassword, Role.MANAGER);
-        createIfMissing("customer@test.com", "Khách hàng", "Mẫu", customerPassword, Role.CUSTOMER);
+        createIfMissing("admin@test.com", "Admin", "Test", adminPassword, Role.ADMIN);
+        createIfMissing("manager@test.com", "Manager", "Test", managerPassword, Role.MANAGER);
+        createIfMissing("customer@test.com", "Customer", "Test", customerPassword, Role.CUSTOMER);
     }
 
     private void createIfMissing(String email, String lastName, String firstName, String password, Role role) {
         if (password == null || password.isBlank()) {
-            log.warn("Bỏ qua tài khoản test {} vì chưa cấu hình mật khẩu", email);
+            log.warn("Skipping test account {}: no password configured", email);
             return;
         }
         if (!userService.isEmailTaken(email)) {
             userService.createAccount(lastName, firstName, email, null, password, role);
-            log.info("Đã tạo tài khoản test {} ({})", email, role);
+            log.info("Created test account {} ({})", email, role);
         }
     }
 }
