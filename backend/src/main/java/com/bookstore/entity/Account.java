@@ -33,7 +33,7 @@ public interface Account {
 
     AccountType getAccountType();
 
-    /** Vietnamese order: last name (họ) then first name (tên). */
+    /** Vietnamese name order: last name, then first name. */
     default String getFullName() {
         return getLastName() + " " + getFirstName();
     }

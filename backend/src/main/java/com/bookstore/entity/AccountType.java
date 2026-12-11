@@ -18,6 +18,6 @@ public enum AccountType {
                 return type;
             }
         }
-        throw new NotFoundException("Loại tài khoản không hợp lệ: " + path);
+        throw new NotFoundException("Invalid account type: " + path);
     }
 }

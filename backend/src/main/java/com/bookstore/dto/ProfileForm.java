@@ -13,18 +13,18 @@ import java.time.LocalDate;
 /** Email and role cannot be changed here. Date of birth is for customers only. */
 public class ProfileForm {
 
-    @NotBlank(message = "Vui lòng nhập họ")
-    @Size(max = 100, message = "Họ tối đa 100 ký tự")
+    @NotBlank(message = "Please enter your last name")
+    @Size(max = 100, message = "Last name must be at most 100 characters")
     private String lastName;
 
-    @NotBlank(message = "Vui lòng nhập tên")
-    @Size(max = 100, message = "Tên tối đa 100 ký tự")
+    @NotBlank(message = "Please enter your first name")
+    @Size(max = 100, message = "First name must be at most 100 characters")
     private String firstName;
 
     @Pattern(regexp = ValidationRules.PHONE_REGEX, message = ValidationRules.PHONE_MESSAGE)
     private String phone;
 
-    @Past(message = "Ngày sinh phải trước hôm nay")
+    @Past(message = "Date of birth must be in the past")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateOfBirth;
 
