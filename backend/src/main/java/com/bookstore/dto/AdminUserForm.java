@@ -7,15 +7,20 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/** Role CUSTOMER creates a customer; ADMIN/MANAGER create an employee. */
 public class AdminUserForm {
 
-    @NotBlank(message = "Vui lòng nhập họ tên")
-    @Size(max = 100, message = "Họ tên tối đa 100 ký tự")
-    private String fullName;
+    @NotBlank(message = "Vui lòng nhập họ")
+    @Size(max = 100, message = "Họ tối đa 100 ký tự")
+    private String lastName;
+
+    @NotBlank(message = "Vui lòng nhập tên")
+    @Size(max = 100, message = "Tên tối đa 100 ký tự")
+    private String firstName;
 
     @NotBlank(message = "Vui lòng nhập email")
     @Email(message = "Email không đúng định dạng")
-    @Size(max = 255, message = "Email quá dài")
+    @Size(max = 254, message = "Email quá dài")
     private String email;
 
     @Pattern(regexp = ValidationRules.PHONE_REGEX, message = ValidationRules.PHONE_MESSAGE)
@@ -28,12 +33,20 @@ public class AdminUserForm {
     @NotNull(message = "Vui lòng chọn vai trò")
     private Role role = Role.CUSTOMER;
 
-    public String getFullName() {
-        return fullName;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
     }
 
     public String getEmail() {

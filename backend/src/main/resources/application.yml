@@ -11,8 +11,17 @@ spring:
     hibernate:
       # Schema is managed by Flyway; Hibernate only validates
       ddl-auto: validate
+    properties:
+      hibernate:
+        # Tables live in the "bookstore" schema (database/sql/bookstore.sql)
+        default_schema: bookstore
+        # TIMESTAMPTZ values are read back in the server's time zone, not UTC
+        timezone:
+          default_storage: NORMALIZE
   flyway:
     enabled: true
+    schemas: bookstore
+    default-schema: bookstore
   servlet:
     multipart:
       max-file-size: 2MB
@@ -33,9 +42,8 @@ server:
 
 app:
   low-stock:
-    # Books with stock <= this are low stock
-    threshold: ${LOW_STOCK_THRESHOLD:5}
-    # Every day at 08:00 (sec min hour day month weekday)
+    # Low stock = book_inventory.quantity_on_hand <= reorder_level
+    # Check every day at 08:00 (sec min hour day month weekday)
     cron: "0 0 8 * * *"
   test-accounts:
     # Create admin/manager/customer test accounts on startup

@@ -1,9 +1,10 @@
 package com.bookstore.service;
 
+import com.bookstore.entity.Account;
 import com.bookstore.entity.AuditLog;
-import com.bookstore.entity.User;
 import com.bookstore.repository.AuditLogRepository;
-import com.bookstore.repository.UserRepository;
+import com.bookstore.repository.CustomerRepository;
+import com.bookstore.repository.EmployeeRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Audit trail. Usage: auditService.log("UPDATE", "Book", book.getId());
@@ -32,11 +34,15 @@ public class AuditService {
     private static final Logger log = LoggerFactory.getLogger(AuditService.class);
 
     private final AuditLogRepository auditLogRepository;
-    private final UserRepository userRepository;
+    private final EmployeeRepository employeeRepository;
+    private final CustomerRepository customerRepository;
 
-    public AuditService(AuditLogRepository auditLogRepository, UserRepository userRepository) {
+    public AuditService(AuditLogRepository auditLogRepository,
+                        EmployeeRepository employeeRepository,
+                        CustomerRepository customerRepository) {
         this.auditLogRepository = auditLogRepository;
-        this.userRepository = userRepository;
+        this.employeeRepository = employeeRepository;
+        this.customerRepository = customerRepository;
     }
 
     /**
@@ -50,11 +56,11 @@ public class AuditService {
         if (!ACTIONS.contains(action)) {
             throw new IllegalArgumentException("Action audit không hợp lệ: " + action);
         }
-        User currentUser = findLoggedInUser();
-        auditLogRepository.save(new AuditLog(currentUser, action, entity, entityId));
+        Account actor = findLoggedInAccount();
+        auditLogRepository.save(new AuditLog(actor, action, entity, entityId));
 
-        String actor = currentUser == null ? "SYSTEM" : currentUser.getEmail();
-        log.info("AUDIT {} {}#{} bởi {}", action, entity, entityId, actor);
+        String actorName = actor == null ? "SYSTEM" : actor.getEmail();
+        log.info("AUDIT {} {}#{} bởi {}", action, entity, entityId, actorName);
     }
 
     /** Filter by action and entity (blank = any), newest first. */
@@ -73,12 +79,13 @@ public class AuditService {
         return auditLogRepository.findAll(spec, pageable);
     }
 
-    /** Current user or null. Doesn't use UserService to avoid a circular dependency. */
-    private User findLoggedInUser() {
+    /** Current employee or customer, or null. Doesn't use UserService to avoid a circular dependency. */
+    private Account findLoggedInAccount() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             return null;
         }
-        return userRepository.findByEmail(auth.getName()).orElse(null);
+        Optional<Account> employee = employeeRepository.findByEmail(auth.getName()).map(e -> e);
+        return employee.orElseGet(() -> customerRepository.findByEmail(auth.getName()).orElse(null));
     }
 }
