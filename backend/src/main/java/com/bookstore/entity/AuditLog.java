@@ -9,27 +9,32 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 /** Audit trail entry: who did what, on which entity, and when. */
 @Entity
-@Table(name = "audit_logs")
+@Table(name = "audit_log")
 public class AuditLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "audit_log_id")
     private Long id;
 
-    // null = system (e.g. a scheduled job)
+    // At most one actor is set; both null = system (e.g. a scheduled job)
     @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User user;
+    @JoinColumn(name = "employee_id")
+    private Employee employee;
+
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
     // CREATE / UPDATE / DELETE / STATUS
     @Column(nullable = false, length = 20)
     private String action;
 
-    // e.g. "Book", "Order", "User"
+    // e.g. "Book", "Order", "Customer"
     @Column(name = "entity_name", nullable = false, length = 50)
     private String entityName;
 
@@ -37,26 +42,39 @@ public class AuditLog {
     private Long entityId;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     // Required by JPA
     protected AuditLog() {
     }
 
-    public AuditLog(User user, String action, String entityName, Long entityId) {
-        this.user = user;
+    public AuditLog(Account actor, String action, String entityName, Long entityId) {
+        if (actor instanceof Employee e) {
+            this.employee = e;
+        } else if (actor instanceof Customer c) {
+            this.customer = c;
+        }
         this.action = action;
         this.entityName = entityName;
         this.entityId = entityId;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = OffsetDateTime.now();
+    }
+
+    /** Employee or customer who acted, or null for the system. */
+    public Account getActor() {
+        return employee != null ? employee : customer;
     }
 
     public Long getId() {
         return id;
     }
 
-    public User getUser() {
-        return user;
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public Customer getCustomer() {
+        return customer;
     }
 
     public String getAction() {
@@ -71,7 +89,7 @@ public class AuditLog {
         return entityId;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
 }

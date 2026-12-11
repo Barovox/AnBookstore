@@ -1,37 +1,58 @@
 package com.bookstore.dto;
 
-import com.bookstore.entity.User;
+import com.bookstore.entity.Account;
+import com.bookstore.entity.Customer;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
 
-/** Email and role cannot be changed here. */
+import java.time.LocalDate;
+
+/** Email and role cannot be changed here. Date of birth is for customers only. */
 public class ProfileForm {
 
-    @NotBlank(message = "Vui lòng nhập họ tên")
-    @Size(max = 100, message = "Họ tên tối đa 100 ký tự")
-    private String fullName;
+    @NotBlank(message = "Vui lòng nhập họ")
+    @Size(max = 100, message = "Họ tối đa 100 ký tự")
+    private String lastName;
+
+    @NotBlank(message = "Vui lòng nhập tên")
+    @Size(max = 100, message = "Tên tối đa 100 ký tự")
+    private String firstName;
 
     @Pattern(regexp = ValidationRules.PHONE_REGEX, message = ValidationRules.PHONE_MESSAGE)
     private String phone;
 
-    @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
-    private String address;
+    @Past(message = "Ngày sinh phải trước hôm nay")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateOfBirth;
 
-    public static ProfileForm from(User user) {
+    public static ProfileForm from(Account account) {
         ProfileForm form = new ProfileForm();
-        form.setFullName(user.getFullName());
-        form.setPhone(user.getPhone());
-        form.setAddress(user.getAddress());
+        form.setLastName(account.getLastName());
+        form.setFirstName(account.getFirstName());
+        form.setPhone(account.getPhone());
+        if (account instanceof Customer customer) {
+            form.setDateOfBirth(customer.getDateOfBirth());
+        }
         return form;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
     }
 
     public String getPhone() {
@@ -42,11 +63,11 @@ public class ProfileForm {
         this.phone = phone;
     }
 
-    public String getAddress() {
-        return address;
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
     }
 }
