@@ -34,6 +34,48 @@ docker compose up -d db     # start PostgreSQL with Docker
 ## 6. Environment variables
 See `.env.example`. Required: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 
+## 6.1 Use Supabase PostgreSQL
+The Spring Boot app connects to Supabase with the PostgreSQL JDBC driver already included
+in `backend/pom.xml`; do not install `@supabase/supabase-js` or `@supabase/ssr` for this
+Java backend.
+
+1. Create a Supabase project and set its database password.
+2. In the Supabase Dashboard, open **Connect** and choose the **Session pooler** connection
+   details. Use the pooler for hosted environments that may not support IPv6.
+3. Copy `.env.example` to `.env` and put the pooler host, port, database, username and
+   database password into `.env` (not `.env.example`). Use a JDBC URL:
+
+   ```dotenv
+   SPRING_PROFILES_ACTIVE=dev
+   DB_URL=jdbc:postgresql://<pooler-host>:<port>/postgres?sslmode=require
+   DB_USERNAME=postgres.<project-ref>
+   DB_PASSWORD=<your-supabase-database-password>
+   ```
+
+   Replace the placeholders with the values shown by Supabase. Keep the JDBC URL, username
+   and password as separate variables; do not commit `.env` or paste database credentials
+   into source code.
+4. Start the app from `backend/`:
+
+   ```bash
+   mvn spring-boot:run
+   ```
+
+   Flyway automatically creates the app's `bookstore` schema and applies migrations V1–V4
+   on first startup. The application connects directly to PostgreSQL, so you do not need to
+   expose the `bookstore` schema through Supabase's Data API.
+5. In Supabase **SQL Editor**, confirm the tables were created:
+
+   ```sql
+   SELECT tablename
+   FROM pg_tables
+   WHERE schemaname = 'bookstore'
+   ORDER BY tablename;
+   ```
+
+For production, set `SPRING_PROFILES_ACTIVE=prod` and the same three database variables in
+the hosting provider's secret/environment-variable settings instead of uploading `.env`.
+
 ## 7. Run locally
 ```bash
 cd backend
