@@ -38,7 +38,7 @@
 </body></html>
 
 <div xmlns:th="http://www.thymeleaf.org" th:fragment="alerts">
-  <div class="alert alert-success alert-dismissible fade show" th:if="${success}" role="alert"><span th:text="${success}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
+  <div class="alert alert-success alert-dismissible fade show" th:if="${success != null or successMessage != null}" role="alert"><span th:text="${success != null ? success : successMessage}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
   <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert"><span th:text="${error}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
   <div class="alert alert-danger alert-dismissible fade show" th:if="${errorMessage}" role="alert"><span th:text="${errorMessage}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
 </div>
