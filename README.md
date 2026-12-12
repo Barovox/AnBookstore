@@ -41,6 +41,13 @@ mvn spring-boot:run
 ```
 Open http://localhost:8080
 
+Optional: load 50 real books (NXB Kim Đồng catalog; safe to run more than once). Run it from the
+repository root after the app has started once, so Flyway has created the tables:
+```bash
+psql -h localhost -U bookstore -d bookstore -f database/sql/sample_books.sql
+```
+Replace `bookstore` after `-U` with your `DB_USERNAME` if it is different.
+
 ## 8. Run tests
 ```bash
 cd backend
@@ -51,8 +58,8 @@ mvn test
 - Catalog cover images are stored on local disk (`uploads/covers` by default). Docker Compose
   uses a named volume; Render needs a persistent disk or an object-storage service for durable
   uploads across redeployments.
-- Catalog/review schema additions are in Flyway migration V4. The team-owned demo seed data
-  (books, customers, orders and reviews) has not yet been added.
+- Catalog/review schema additions are in Flyway migration V4. Sample books are in
+  `database/sql/sample_books.sql`; demo customers, orders and reviews have not yet been added.
 
 ## 10. Demo link
 (to be updated after deploying to Render)
