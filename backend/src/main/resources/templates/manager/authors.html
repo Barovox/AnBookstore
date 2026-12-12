@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Quản lý tác giả', ~{::main})}">
+<main>
+  <header class="page-heading"><p class="eyebrow mb-1">QUẢN LÝ DANH MỤC</p><h1 class="h2">Tác giả</h1></header>
+  <div class="row g-4">
+    <div class="col-lg-7"><div class="surface table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Tác giả</th><th>Quốc gia</th><th></th></tr></thead><tbody>
+      <tr th:each="author : ${authors}"><td th:text="${author.fullName}"></td><td th:text="${author.country}"></td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/authors/{id}/edit(id=${author.id})}">Sửa</a>
+          <form class="d-inline" th:action="@{/manager/authors/{id}/delete(id=${author.id})}" method="post" data-confirm="Xoá tác giả này?">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Xoá</button></form></td></tr>
+      <tr th:if="${#lists.isEmpty(authors)}"><td colspan="3" class="text-center text-muted py-4">Chưa có tác giả.</td></tr>
+      </tbody></table></div></div>
+    <div class="col-lg-5"><div class="surface p-3 p-md-4">
+      <h2 class="h5" th:text="${editingId == null ? 'Thêm tác giả' : 'Sửa tác giả'}"></h2>
+      <form th:object="${form}" th:action="${editingId == null} ? @{/manager/authors} : @{/manager/authors/{id}(id=${editingId})}" method="post">
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label" for="lastName">Họ *</label><input class="form-control" id="lastName" th:field="*{lastName}" required maxlength="100"></div>
+          <div class="col-6"><label class="form-label" for="firstName">Tên *</label><input class="form-control" id="firstName" th:field="*{firstName}" required maxlength="100"></div>
+          <div class="col-12"><label class="form-label" for="biography">Tiểu sử</label><textarea class="form-control" id="biography" rows="3" th:field="*{biography}"></textarea></div>
+          <div class="col-6"><label class="form-label" for="dateOfBirth">Ngày sinh</label><input class="form-control" id="dateOfBirth" type="date" th:field="*{dateOfBirth}"></div>
+          <div class="col-6"><label class="form-label" for="country">Quốc gia</label><input class="form-control" id="country" th:field="*{country}" maxlength="100"></div>
+        </div>
+        <button class="btn btn-primary mt-3" type="submit" th:text="${editingId == null ? 'Thêm' : 'Lưu thay đổi'}"></button>
+        <a class="btn btn-outline-secondary mt-3" th:if="${editingId != null}" th:href="@{/manager/authors}">Huỷ</a>
+      </form>
+    </div></div>
+  </div>
+</main>
+</html>

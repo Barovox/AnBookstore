@@ -17,10 +17,14 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: dev
       DB_URL: jdbc:postgresql://db:5432/bookstore
+      APP_FILE_STORAGE_COVERS_DIR: /app/uploads/covers
     ports:
       - "8080:8080"
     depends_on:
       - db
+    volumes:
+      - cover-data:/app/uploads/covers
 
 volumes:
   db-data:
+  cover-data:

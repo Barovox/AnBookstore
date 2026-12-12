@@ -5,6 +5,11 @@ Online bookstore – Web Application Development course project.
 ## 1. Overview
 Customers browse, order and review books; managers update stock; admins manage users and view reports.
 
+Person 2's catalog pages are available at `/books`; managers can maintain books, categories,
+authors and publishers under `/manager/books`, `/manager/categories`, `/manager/authors`
+and `/manager/publishers`. Customers can review delivered books and manage their reviews at
+`/my/reviews`.
+
 ## 2. Team members and roles
 | Member | Responsibilities |
 |---|---|
@@ -43,7 +48,11 @@ mvn test
 ```
 
 ## 9. Known limitations
-(to be updated at the end of the project)
+- Catalog cover images are stored on local disk (`uploads/covers` by default). Docker Compose
+  uses a named volume; Render needs a persistent disk or an object-storage service for durable
+  uploads across redeployments.
+- Catalog/review schema additions are in Flyway migration V4. The team-owned demo seed data
+  (books, customers, orders and reviews) has not yet been added.
 
 ## 10. Demo link
 (to be updated after deploying to Render)

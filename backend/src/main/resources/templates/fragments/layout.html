@@ -17,6 +17,9 @@
         <li class="nav-item" sec:authorize="hasRole('CUSTOMER')"><a class="nav-link" th:href="@{/wishlist}">Yêu thích</a></li>
         <li class="nav-item" sec:authorize="hasRole('CUSTOMER')"><a class="nav-link" th:href="@{/my/orders}">Đơn hàng</a></li>
         <li class="nav-item" sec:authorize="hasRole('MANAGER') or hasRole('ADMIN')"><a class="nav-link" th:href="@{/manager/orders}">Quản lý đơn hàng</a></li>
+        <li class="nav-item" sec:authorize="hasRole('MANAGER') or hasRole('ADMIN')"><a class="nav-link" th:href="@{/manager/books}">Quản lý sách</a></li>
+        <li class="nav-item" sec:authorize="hasRole('MANAGER') or hasRole('ADMIN')"><a class="nav-link" th:href="@{/manager/categories}">Danh mục</a></li>
+        <li class="nav-item" sec:authorize="hasRole('CUSTOMER')"><a class="nav-link" th:href="@{/my/reviews}">Đánh giá của tôi</a></li>
       </ul>
       <div class="d-flex gap-2 align-items-center">
         <a class="btn btn-outline-light btn-sm" sec:authorize="isAnonymous()" th:href="@{/login}">Đăng nhập</a>
@@ -37,6 +40,7 @@
 <div xmlns:th="http://www.thymeleaf.org" th:fragment="alerts">
   <div class="alert alert-success alert-dismissible fade show" th:if="${success}" role="alert"><span th:text="${success}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
   <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert"><span th:text="${error}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
+  <div class="alert alert-danger alert-dismissible fade show" th:if="${errorMessage}" role="alert"><span th:text="${errorMessage}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
 </div>
 <div xmlns:th="http://www.thymeleaf.org" th:fragment="confirmModal" class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="confirmModalTitle">Xác nhận</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body" id="confirmModalMessage">Bạn có chắc chắn muốn thực hiện thao tác này?</div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Quay lại</button><button type="button" class="btn btn-danger" id="confirmModalYes">Xác nhận</button></div></div></div>

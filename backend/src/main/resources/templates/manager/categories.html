@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Quản lý thể loại', ~{::main})}">
+<main>
+  <header class="page-heading"><p class="eyebrow mb-1">QUẢN LÝ DANH MỤC</p><h1 class="h2">Thể loại</h1></header>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="surface table-responsive"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Tên thể loại</th><th>Mô tả</th><th>Thể loại cha</th><th></th></tr></thead>
+        <tbody><tr th:each="category : ${categories}">
+          <td th:text="${category.name}"></td><td th:text="${category.description}"></td>
+          <td th:text="${category.parent == null ? '—' : category.parent.name}"></td>
+          <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/categories/{id}/edit(id=${category.id})}">Sửa</a>
+            <form class="d-inline" th:action="@{/manager/categories/{id}/delete(id=${category.id})}" method="post" data-confirm="Xoá thể loại này?">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Xoá</button></form></td>
+        </tr><tr th:if="${#lists.isEmpty(categories)}"><td colspan="4" class="text-center text-muted py-4">Chưa có thể loại.</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="col-lg-5"><div class="surface p-3 p-md-4">
+      <h2 class="h5" th:text="${editingId == null ? 'Thêm thể loại' : 'Sửa thể loại'}"></h2>
+      <form th:object="${form}" th:action="${editingId == null} ? @{/manager/categories} : @{/manager/categories/{id}(id=${editingId})}" method="post">
+        <label class="form-label" for="name">Tên *</label><input class="form-control mb-3" id="name" th:field="*{name}" required maxlength="100">
+        <label class="form-label" for="description">Mô tả</label><textarea class="form-control mb-3" id="description" rows="3" th:field="*{description}"></textarea>
+        <label class="form-label" for="parentId">Thể loại cha</label>
+        <select class="form-select mb-3" id="parentId" th:field="*{parentId}"><option value="">Không có</option>
+          <option th:each="category : ${parentCategories}" th:if="${editingId == null or category.id != editingId}"
+                  th:value="${category.id}" th:text="${category.name}"></option></select>
+        <button class="btn btn-primary" type="submit" th:text="${editingId == null ? 'Thêm' : 'Lưu thay đổi'}"></button>
+        <a class="btn btn-outline-secondary" th:if="${editingId != null}" th:href="@{/manager/categories}">Huỷ</a>
+      </form>
+    </div></div>
+  </div>
+</main>
+</html>
