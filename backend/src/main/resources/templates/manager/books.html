@@ -1,32 +1,32 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Quản lý sách', ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Manage books', ~{::main})}">
 <main>
   <header class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3">
-    <div><p class="eyebrow mb-1">QUẢN LÝ</p><h1 class="h2 mb-0">Sách</h1></div>
-    <a class="btn btn-primary" th:href="@{/manager/books/new}">Thêm sách</a>
+    <div><p class="eyebrow mb-1">MANAGEMENT</p><h1 class="h2 mb-0">Books</h1></div>
+    <a class="btn btn-primary" th:href="@{/manager/books/new}">Add book</a>
   </header>
   <form class="surface p-3 mb-3 d-flex gap-2" method="get" th:action="@{/manager/books}">
-    <input class="form-control" name="q" th:value="${q}" placeholder="Tìm tên sách, ISBN hoặc tác giả">
-    <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    <input class="form-control" name="q" th:value="${q}" placeholder="Search by title, ISBN or author">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
   </form>
   <div class="surface table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Sách</th><th>Tác giả</th><th>Thể loại</th><th>Giá</th><th>Tồn kho</th><th>Trạng thái</th><th></th></tr></thead>
+      <thead><tr><th>Book</th><th>Authors</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
       <tbody>
       <tr th:each="item : ${books.content}">
         <td><div class="d-flex align-items-center gap-2"><img class="mini-cover" th:if="${item.coverImageUrl}" th:src="${item.coverImageUrl}" alt="">
           <span><span class="fw-semibold d-block" th:text="${item.title}"></span><small class="text-muted" th:text="${item.isbn}"></small></span></div></td>
         <td th:text="${item.authorNames}"></td><td th:text="${item.categoryName}"></td>
-        <td th:text="${#numbers.formatDecimal(item.listPrice,0,'COMMA',0,'POINT')} + ' đ'"></td>
+        <td th:text="${#numbers.formatDecimal(item.listPrice,0,'COMMA',0,'POINT')} + ' VND'"></td>
         <td th:text="${item.availableStock}"></td>
-        <td><span class="status-pill" th:text="${item.active ? 'Đang bán' : 'Ngừng bán'}"></span></td>
-        <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/books/{id}/edit(id=${item.id})}">Sửa</a>
-          <form class="d-inline" th:if="${item.active}" th:action="@{/manager/books/{id}/delete(id=${item.id})}" method="post" data-confirm="Ngừng kinh doanh sách này?">
-            <button class="btn btn-sm btn-outline-danger" type="submit">Ngừng bán</button>
+        <td><span class="status-pill" th:text="${item.active ? 'Active' : 'Inactive'}"></span></td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/books/{id}/edit(id=${item.id})}">Edit</a>
+          <form class="d-inline" th:if="${item.active}" th:action="@{/manager/books/{id}/delete(id=${item.id})}" method="post" data-confirm="Deactivate this book?">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
           </form></td>
       </tr>
-      <tr th:if="${books.empty}"><td colspan="7" class="text-center text-muted py-4">Chưa có sách.</td></tr>
+      <tr th:if="${books.empty}"><td colspan="7" class="text-center text-muted py-4">No books yet.</td></tr>
       </tbody>
     </table>
   </div>

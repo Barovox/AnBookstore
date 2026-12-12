@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Đánh giá của tôi', ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('My reviews', ~{::main})}">
 <main>
-  <header class="page-heading"><p class="eyebrow mb-1">TÀI KHOẢN</p><h1 class="h2">Đánh giá của tôi</h1></header>
-  <div class="empty-state" th:if="${#lists.isEmpty(reviews)}">Bạn chưa gửi đánh giá nào.</div>
+  <header class="page-heading"><p class="eyebrow mb-1">ACCOUNT</p><h1 class="h2">My reviews</h1></header>
+  <div class="empty-state" th:if="${#lists.isEmpty(reviews)}">You have not written any reviews yet.</div>
   <article class="surface p-3 p-md-4 mb-3" th:each="review : ${reviews}">
     <div class="d-flex justify-content-between gap-3 align-items-start">
       <div><h2 class="h5 mb-1"><a class="text-dark" th:href="@{/books/{id}(id=${review.book.id})}" th:text="${review.book.title}"></a></h2>
@@ -12,17 +12,17 @@
     </div>
     <form class="mt-3" th:action="@{/my/reviews/{id}(id=${review.id})}" method="post">
       <div class="row g-2 align-items-end">
-        <div class="col-sm-3 col-md-2"><label class="form-label" th:for="${'rating-' + review.id}">Điểm</label>
+        <div class="col-sm-3 col-md-2"><label class="form-label" th:for="${'rating-' + review.id}">Rating</label>
           <select class="form-select" name="rating" th:id="${'rating-' + review.id}">
             <option th:each="rating : ${#numbers.sequence(1,5)}" th:value="${rating}" th:selected="${review.rating == rating}" th:text="${rating} + ' / 5'"></option>
           </select></div>
-        <div class="col-sm-9 col-md-8"><label class="form-label" th:for="${'comment-' + review.id}">Nhận xét</label>
+        <div class="col-sm-9 col-md-8"><label class="form-label" th:for="${'comment-' + review.id}">Comment</label>
           <textarea class="form-control" name="comment" th:id="${'comment-' + review.id}" rows="2" maxlength="3000" th:text="${review.comment}"></textarea></div>
-        <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Cập nhật</button></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Update</button></div>
       </div>
     </form>
-    <form class="mt-2" th:action="@{/my/reviews/{id}/delete(id=${review.id})}" method="post" data-confirm="Xoá đánh giá này?">
-      <button class="btn btn-sm btn-outline-danger" type="submit">Xoá đánh giá</button>
+    <form class="mt-2" th:action="@{/my/reviews/{id}/delete(id=${review.id})}" method="post" data-confirm="Delete this review?">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Delete review</button>
     </form>
   </article>
 </main>

@@ -42,7 +42,7 @@ public class ManagerBookController {
     public String list(@RequestParam(required = false) String q,
                        @RequestParam(defaultValue = "0") int page, Model model) {
         if (page < 0) {
-            throw new BusinessException("INVALID_PAGE", "Số trang không hợp lệ");
+            throw new BusinessException("INVALID_PAGE", "Invalid page number");
         }
         BookSearchForm search = new BookSearchForm();
         search.setQ(q);
@@ -67,7 +67,7 @@ public class ManagerBookController {
             return "manager/book-form";
         }
         books.create(form);
-        redirectAttributes.addFlashAttribute("success", "Đã thêm sách.");
+        redirectAttributes.addFlashAttribute("success", "Book added.");
         return "redirect:/manager/books";
     }
 
@@ -90,14 +90,14 @@ public class ManagerBookController {
             return "manager/book-form";
         }
         books.update(id, form);
-        redirectAttributes.addFlashAttribute("success", "Đã cập nhật sách.");
+        redirectAttributes.addFlashAttribute("success", "Book updated.");
         return "redirect:/manager/books";
     }
 
     @PostMapping("/{id}/delete")
     public String deactivate(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         books.deactivate(id);
-        redirectAttributes.addFlashAttribute("success", "Đã ngừng kinh doanh sách.");
+        redirectAttributes.addFlashAttribute("success", "Book deactivated.");
         return "redirect:/manager/books";
     }
 

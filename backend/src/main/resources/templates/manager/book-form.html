@@ -1,39 +1,39 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout(${bookId == null ? 'Thêm sách' : 'Sửa sách'}, ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${bookId == null ? 'Add book' : 'Edit book'}, ~{::main})}">
 <main>
-  <header class="page-heading"><p class="eyebrow mb-1">QUẢN LÝ</p>
-    <h1 class="h2" th:text="${bookId == null ? 'Thêm sách mới' : 'Cập nhật sách'}"></h1></header>
+  <header class="page-heading"><p class="eyebrow mb-1">MANAGEMENT</p>
+    <h1 class="h2" th:text="${bookId == null ? 'Add a new book' : 'Update book'}"></h1></header>
   <div class="surface p-3 p-md-4">
     <form th:object="${form}" th:action="${bookId == null} ? @{/manager/books} : @{/manager/books/{id}(id=${bookId})}"
           method="post" enctype="multipart/form-data">
       <div class="alert alert-danger" th:if="${#fields.hasErrors('*')}">
-        Vui lòng kiểm tra lại các trường bắt buộc và giá trị nhập.
+        Please check the required fields and the values you entered.
       </div>
       <div class="row g-3">
-        <div class="col-md-8"><label class="form-label" for="title">Tên sách *</label><input class="form-control" id="title" th:field="*{title}" required maxlength="255"></div>
+        <div class="col-md-8"><label class="form-label" for="title">Title *</label><input class="form-control" id="title" th:field="*{title}" required maxlength="255"></div>
         <div class="col-md-4"><label class="form-label" for="isbn">ISBN</label><input class="form-control" id="isbn" th:field="*{isbn}" maxlength="17">
           <small class="text-danger" th:errors="*{isbn}"></small></div>
-        <div class="col-md-6"><label class="form-label" for="subtitle">Phụ đề</label><input class="form-control" id="subtitle" th:field="*{subtitle}" maxlength="255"></div>
-        <div class="col-md-3"><label class="form-label" for="categoryId">Thể loại *</label><select class="form-select" id="categoryId" th:field="*{categoryId}" required>
-          <option value="">Chọn thể loại</option><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option></select></div>
-        <div class="col-md-3"><label class="form-label" for="publisherId">Nhà xuất bản *</label><select class="form-select" id="publisherId" th:field="*{publisherId}" required>
-          <option value="">Chọn nhà xuất bản</option><option th:each="publisher : ${publishers}" th:value="${publisher.id}" th:text="${publisher.name}"></option></select></div>
-        <div class="col-md-6"><label class="form-label" for="authorIds">Tác giả *</label><select class="form-select" id="authorIds" th:field="*{authorIds}" multiple size="4" required>
-          <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.fullName}"></option></select><small class="text-muted">Có thể chọn nhiều tác giả.</small></div>
-        <div class="col-md-3"><label class="form-label" for="publicationDate">Ngày xuất bản</label><input class="form-control" id="publicationDate" type="date" th:field="*{publicationDate}"></div>
-        <div class="col-md-3"><label class="form-label" for="edition">Ấn bản</label><input class="form-control" id="edition" th:field="*{edition}" maxlength="50"></div>
-        <div class="col-md-3"><label class="form-label" for="listPrice">Giá (VND) *</label><input class="form-control" id="listPrice" type="number" min="1" step="1000" th:field="*{listPrice}" required></div>
-        <div class="col-md-3"><label class="form-label" for="quantityOnHand">Số lượng tồn *</label><input class="form-control" id="quantityOnHand" type="number" min="0" th:field="*{quantityOnHand}" required></div>
-        <div class="col-md-2"><label class="form-label" for="language">Ngôn ngữ *</label><input class="form-control" id="language" th:field="*{language}" required maxlength="50"></div>
-        <div class="col-md-2"><label class="form-label" for="pageCount">Số trang</label><input class="form-control" id="pageCount" type="number" min="1" th:field="*{pageCount}"></div>
-        <div class="col-md-2"><label class="form-label" for="format">Định dạng</label><input class="form-control" id="format" th:field="*{format}" maxlength="30"></div>
-        <div class="col-md-2"><label class="form-label" for="weightGrams">Khối lượng (g)</label><input class="form-control" id="weightGrams" type="number" min="1" th:field="*{weightGrams}"></div>
-        <div class="col-md-4"><label class="form-label" for="coverImage">Ảnh bìa (JPEG/PNG, tối đa 2 MB)</label><input class="form-control" id="coverImage" type="file" th:field="*{coverImage}" accept="image/jpeg,image/png">
-          <img class="mini-cover mt-2" th:if="${currentCover}" th:src="${currentCover}" alt="Ảnh bìa hiện tại"></div>
-        <div class="col-12"><label class="form-label" for="description">Mô tả</label><textarea class="form-control" id="description" rows="5" th:field="*{description}"></textarea></div>
+        <div class="col-md-6"><label class="form-label" for="subtitle">Subtitle</label><input class="form-control" id="subtitle" th:field="*{subtitle}" maxlength="255"></div>
+        <div class="col-md-3"><label class="form-label" for="categoryId">Category *</label><select class="form-select" id="categoryId" th:field="*{categoryId}" required>
+          <option value="">Select a category</option><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option></select></div>
+        <div class="col-md-3"><label class="form-label" for="publisherId">Publisher *</label><select class="form-select" id="publisherId" th:field="*{publisherId}" required>
+          <option value="">Select a publisher</option><option th:each="publisher : ${publishers}" th:value="${publisher.id}" th:text="${publisher.name}"></option></select></div>
+        <div class="col-md-6"><label class="form-label" for="authorIds">Authors *</label><select class="form-select" id="authorIds" th:field="*{authorIds}" multiple size="4" required>
+          <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.fullName}"></option></select><small class="text-muted">You can select more than one author.</small></div>
+        <div class="col-md-3"><label class="form-label" for="publicationDate">Publication date</label><input class="form-control" id="publicationDate" type="date" th:field="*{publicationDate}"></div>
+        <div class="col-md-3"><label class="form-label" for="edition">Edition</label><input class="form-control" id="edition" th:field="*{edition}" maxlength="50"></div>
+        <div class="col-md-3"><label class="form-label" for="listPrice">Price (VND) *</label><input class="form-control" id="listPrice" type="number" min="1" step="1000" th:field="*{listPrice}" required></div>
+        <div class="col-md-3"><label class="form-label" for="quantityOnHand">Stock quantity *</label><input class="form-control" id="quantityOnHand" type="number" min="0" th:field="*{quantityOnHand}" required></div>
+        <div class="col-md-2"><label class="form-label" for="language">Language *</label><input class="form-control" id="language" th:field="*{language}" required maxlength="50"></div>
+        <div class="col-md-2"><label class="form-label" for="pageCount">Pages</label><input class="form-control" id="pageCount" type="number" min="1" th:field="*{pageCount}"></div>
+        <div class="col-md-2"><label class="form-label" for="format">Format</label><input class="form-control" id="format" th:field="*{format}" maxlength="30"></div>
+        <div class="col-md-2"><label class="form-label" for="weightGrams">Weight (g)</label><input class="form-control" id="weightGrams" type="number" min="1" th:field="*{weightGrams}"></div>
+        <div class="col-md-4"><label class="form-label" for="coverImage">Cover image (JPEG/PNG, max 2 MB)</label><input class="form-control" id="coverImage" type="file" th:field="*{coverImage}" accept="image/jpeg,image/png">
+          <img class="mini-cover mt-2" th:if="${currentCover}" th:src="${currentCover}" alt="Current cover image"></div>
+        <div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" rows="5" th:field="*{description}"></textarea></div>
       </div>
-      <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Lưu sách</button><a class="btn btn-outline-secondary" th:href="@{/manager/books}">Huỷ</a></div>
+      <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Save book</button><a class="btn btn-outline-secondary" th:href="@{/manager/books}">Cancel</a></div>
     </form>
   </div>
 </main>

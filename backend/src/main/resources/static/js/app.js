@@ -20,6 +20,6 @@
     const submitter = event.submitter;
     if (submitter && submitter.dataset.allowRepeat === 'true') return;
     const button = submitter || form.querySelector('button[type="submit"],input[type="submit"]');
-    if (button) { button.disabled = true; if (button.tagName === 'BUTTON') { button.dataset.originalText = button.textContent; button.textContent = 'Đang xử lý...'; } }
+    if (button) { button.disabled = true; if (button.tagName === 'BUTTON') { button.dataset.originalText = button.textContent; button.textContent = 'Processing...'; } }
   });
 })();

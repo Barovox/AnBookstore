@@ -51,7 +51,7 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <div class="text-muted small">Total books sold</div>
-                    <div class="fs-3 fw-bold" th:text="${#numbers.formatInteger(totalUnits, 1, 'POINT')}">0</div>
+                    <div class="fs-3 fw-bold" th:text="${#numbers.formatInteger(totalUnits, 1, 'COMMA')}">0</div>
                 </div>
             </div>
         </div>
@@ -138,7 +138,7 @@
             <tbody>
             <tr th:each="row : ${rows}">
                 <td th:text="${row.categoryName}"></td>
-                <td class="text-end" th:text="${#numbers.formatInteger(row.units, 1, 'POINT')}"></td>
+                <td class="text-end" th:text="${#numbers.formatInteger(row.units, 1, 'COMMA')}"></td>
                 <td class="text-end" th:text="${#numbers.formatDecimal(row.revenue, 1, 'COMMA', 0, 'POINT')}"></td>
             </tr>
             </tbody>

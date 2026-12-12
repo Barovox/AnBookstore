@@ -24,16 +24,16 @@ public class CartService {
   return new CartView(lines,subtotal,count);
  }
  public void add(Customer customer,Long bookId,int quantity){
-  if(quantity<1||quantity>99)throw new BusinessException("INVALID_QUANTITY","Số lượng phải từ 1 đến 99");
-  BookSummary book=books.getActive(bookId); if(book.availableStock()<quantity)throw new BusinessException("OUT_OF_STOCK","Số lượng tồn kho không đủ");
+  if(quantity<1||quantity>99)throw new BusinessException("INVALID_QUANTITY","Quantity must be between 1 and 99");
+  BookSummary book=books.getActive(bookId); if(book.availableStock()<quantity)throw new BusinessException("OUT_OF_STOCK","Not enough stock");
   CartItem item=carts.findByCustomerIdAndBookId(customer.getId(),bookId).orElseGet(()->{CartItem x=new CartItem();x.setCustomer(customer);x.setBookId(bookId);x.setQuantity(0);return x;});
-  if(item.getQuantity()+quantity>book.availableStock())throw new BusinessException("OUT_OF_STOCK","Tổng số lượng trong giỏ vượt tồn kho");
+  if(item.getQuantity()+quantity>book.availableStock())throw new BusinessException("OUT_OF_STOCK","Total quantity in the cart exceeds available stock");
   item.setQuantity(item.getQuantity()+quantity);carts.save(item);
  }
  public void update(Customer customer,Long bookId,int quantity){
-  CartItem item=carts.findByCustomerIdAndBookId(customer.getId(),bookId).orElseThrow(()->new BusinessException("CART_ITEM_NOT_FOUND","Sản phẩm không có trong giỏ"));
-  if(quantity<=0){carts.delete(item);return;} if(quantity>99)throw new BusinessException("INVALID_QUANTITY","Số lượng tối đa là 99");
-  BookSummary b=books.getActive(bookId);if(quantity>b.availableStock())throw new BusinessException("OUT_OF_STOCK","Số lượng vượt tồn kho hiện tại");item.setQuantity(quantity);
+  CartItem item=carts.findByCustomerIdAndBookId(customer.getId(),bookId).orElseThrow(()->new BusinessException("CART_ITEM_NOT_FOUND","This item is not in your cart"));
+  if(quantity<=0){carts.delete(item);return;} if(quantity>99)throw new BusinessException("INVALID_QUANTITY","Maximum quantity is 99");
+  BookSummary b=books.getActive(bookId);if(quantity>b.availableStock())throw new BusinessException("OUT_OF_STOCK","Quantity exceeds available stock");item.setQuantity(quantity);
  }
  public void remove(Customer customer,Long bookId){carts.findByCustomerIdAndBookId(customer.getId(),bookId).ifPresent(carts::delete);}
  public void clear(Customer customer){carts.deleteByCustomerId(customer.getId());}

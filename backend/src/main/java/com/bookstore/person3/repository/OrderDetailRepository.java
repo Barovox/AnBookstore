@@ -1,5 +1,6 @@
 package com.bookstore.person3.repository;
 import com.bookstore.person3.dto.CategorySales;
+import com.bookstore.person3.dto.OrderLine;
 import com.bookstore.person3.entity.OrderDetail;
 import com.bookstore.person3.entity.OrderDetailId;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +12,9 @@ import java.util.List;
 public interface OrderDetailRepository extends JpaRepository<OrderDetail,OrderDetailId> {
  @Query("select d from OrderDetail d where d.salesOrder.id=:orderId")
  List<OrderDetail> findByOrderId(@Param("orderId") Long orderId);
+ @Query("select new com.bookstore.person3.dto.OrderLine(d.bookId, b.title, d.quantity, d.unitPrice) " +
+ "from OrderDetail d join Book b on b.id=d.bookId where d.salesOrder.id=:orderId order by b.title")
+ List<OrderLine> findLinesByOrderId(@Param("orderId") Long orderId);
  @Query(value="select c.category_name, sum(od.quantity), sum(od.quantity * od.unit_price * (1 - od.discount_percent / 100.0)) " +
  "from bookstore.order_details od join bookstore.book b on b.book_id=od.book_id " +
  "join bookstore.category c on c.category_id=b.category_id join bookstore.sales_order so on so.order_id=od.order_id " +

@@ -68,7 +68,7 @@ public class BookService {
     @Transactional(readOnly = true)
     public Book getActive(Long id) {
         return books.findByIdAndActiveTrue(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy sách hoặc sách đã ngừng kinh doanh"));
+                .orElseThrow(() -> new NotFoundException("Book not found or no longer available"));
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +80,7 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public Book getForManager(Long id) {
-        return books.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy sách"));
+        return books.findById(id).orElseThrow(() -> new NotFoundException("Book not found"));
     }
 
     @Transactional(readOnly = true)
@@ -119,22 +119,22 @@ public class BookService {
 
     public void decreaseStock(Long bookId, int quantity) {
         if (quantity < 1) {
-            throw new BusinessException("INVALID_QUANTITY", "Số lượng không hợp lệ");
+            throw new BusinessException("INVALID_QUANTITY", "Invalid quantity");
         }
         if (inventory.decreaseAvailable(bookId, quantity) == 0) {
             if (!books.existsById(bookId)) {
-                throw new NotFoundException("Không tìm thấy sách #" + bookId);
+                throw new NotFoundException("Book not found #" + bookId);
             }
-            throw new BusinessException("OUT_OF_STOCK", "Sách không đủ tồn kho");
+            throw new BusinessException("OUT_OF_STOCK", "Not enough stock for this book");
         }
     }
 
     public void increaseStock(Long bookId, int quantity) {
         if (quantity < 1) {
-            throw new BusinessException("INVALID_QUANTITY", "Số lượng không hợp lệ");
+            throw new BusinessException("INVALID_QUANTITY", "Invalid quantity");
         }
         if (inventory.increaseOnHand(bookId, quantity) == 0) {
-            throw new NotFoundException("Không tìm thấy tồn kho của sách #" + bookId);
+            throw new NotFoundException("Inventory not found for book #" + bookId);
         }
     }
 
@@ -165,19 +165,19 @@ public class BookService {
         if (isbn != null && (book.getId() == null
                 ? books.existsByIsbnIgnoreCase(isbn)
                 : books.existsByIsbnIgnoreCaseAndIdNot(isbn, book.getId()))) {
-            throw new BusinessException("ISBN_EXISTS", "ISBN đã được sử dụng cho sách khác");
+            throw new BusinessException("ISBN_EXISTS", "ISBN is already used by another book");
         }
         book.setTitle(form.getTitle().trim());
         book.setIsbn(isbn);
         book.setSubtitle(blankToNull(form.getSubtitle()));
         book.setDescription(blankToNull(form.getDescription()));
         book.setCategory(categories.findById(form.getCategoryId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy thể loại")));
+                .orElseThrow(() -> new NotFoundException("Category not found")));
         book.setPublisher(publishers.findById(form.getPublisherId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy nhà xuất bản")));
+                .orElseThrow(() -> new NotFoundException("Publisher not found")));
         List<Author> selectedAuthors = authors.findAllById(form.getAuthorIds());
         if (selectedAuthors.size() != form.getAuthorIds().stream().distinct().count()) {
-            throw new NotFoundException("Có tác giả không tồn tại");
+            throw new NotFoundException("One or more authors do not exist");
         }
         book.replaceAuthors(selectedAuthors);
         book.setPublicationDate(form.getPublicationDate());
@@ -242,10 +242,10 @@ public class BookService {
         BigDecimal min = search.getMinPrice();
         BigDecimal max = search.getMaxPrice();
         if ((min != null && min.signum() < 0) || (max != null && max.signum() < 0)) {
-            throw new BusinessException("INVALID_PRICE", "Khoảng giá không được âm");
+            throw new BusinessException("INVALID_PRICE", "Price range must not be negative");
         }
         if (min != null && max != null && min.compareTo(max) > 0) {
-            throw new BusinessException("INVALID_PRICE_RANGE", "Giá tối thiểu không được lớn hơn giá tối đa");
+            throw new BusinessException("INVALID_PRICE_RANGE", "Minimum price must not exceed maximum price");
         }
     }
 

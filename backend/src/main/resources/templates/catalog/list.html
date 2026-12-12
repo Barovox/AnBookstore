@@ -1,63 +1,63 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Danh mục sách', ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Book catalog', ~{::main})}">
 <main>
   <header class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
-    <div><p class="eyebrow mb-1">AN BOOKSTORE</p><h1 class="h2 mb-0">Danh mục sách</h1></div>
+    <div><p class="eyebrow mb-1">AN BOOKSTORE</p><h1 class="h2 mb-0">Book catalog</h1></div>
     <span class="text-muted" th:if="${books.totalElements > 0}"
-          th:text="'Hiển thị ' + ${books.number * books.size + 1} + '–' + ${T(java.lang.Math).min(1L * (books.number + 1) * books.size, books.totalElements)} + ' / ' + ${books.totalElements}"></span>
+          th:text="'Showing ' + ${books.number * books.size + 1} + '–' + ${T(java.lang.Math).min(1L * (books.number + 1) * books.size, books.totalElements)} + ' / ' + ${books.totalElements}"></span>
   </header>
 
   <form class="surface p-3 p-lg-4 mb-4" method="get" th:action="@{/books}" th:object="${search}">
     <div class="row g-3">
       <div class="col-12 col-lg-4">
-        <label class="form-label" for="q">Tên sách, ISBN hoặc tác giả</label>
-        <input class="form-control" id="q" type="search" th:field="*{q}" placeholder="Nhập từ khoá">
+        <label class="form-label" for="q">Title, ISBN or author</label>
+        <input class="form-control" id="q" type="search" th:field="*{q}" placeholder="Enter a keyword">
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="categoryId">Thể loại</label>
-        <select class="form-select" id="categoryId" th:field="*{categoryId}"><option value="">Tất cả</option>
+      <div class="col-6 col-lg-2"><label class="form-label" for="categoryId">Category</label>
+        <select class="form-select" id="categoryId" th:field="*{categoryId}"><option value="">All</option>
           <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
         </select>
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="authorId">Tác giả</label>
-        <select class="form-select" id="authorId" th:field="*{authorId}"><option value="">Tất cả</option>
+      <div class="col-6 col-lg-2"><label class="form-label" for="authorId">Author</label>
+        <select class="form-select" id="authorId" th:field="*{authorId}"><option value="">All</option>
           <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.fullName}"></option>
         </select>
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="publisherId">Nhà xuất bản</label>
-        <select class="form-select" id="publisherId" th:field="*{publisherId}"><option value="">Tất cả</option>
+      <div class="col-6 col-lg-2"><label class="form-label" for="publisherId">Publisher</label>
+        <select class="form-select" id="publisherId" th:field="*{publisherId}"><option value="">All</option>
           <option th:each="publisher : ${publishers}" th:value="${publisher.id}" th:text="${publisher.name}"></option>
         </select>
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="inStock">Tình trạng</label>
+      <div class="col-6 col-lg-2"><label class="form-label" for="inStock">Availability</label>
         <select class="form-select" id="inStock" th:field="*{inStock}">
-          <option value="">Tất cả</option><option value="true">Còn hàng</option><option value="false">Hết hàng</option>
+          <option value="">All</option><option value="true">In stock</option><option value="false">Out of stock</option>
         </select>
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="minPrice">Giá từ</label>
+      <div class="col-6 col-lg-2"><label class="form-label" for="minPrice">Price from</label>
         <input class="form-control" id="minPrice" type="number" min="0" step="1000" th:field="*{minPrice}">
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="maxPrice">Giá đến</label>
+      <div class="col-6 col-lg-2"><label class="form-label" for="maxPrice">Price to</label>
         <input class="form-control" id="maxPrice" type="number" min="0" step="1000" th:field="*{maxPrice}">
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="sort">Sắp xếp</label>
+      <div class="col-6 col-lg-2"><label class="form-label" for="sort">Sort by</label>
         <select class="form-select" id="sort" name="sort">
-          <option value="title" th:selected="${sort == 'title'}">Tên A–Z</option>
-          <option value="title_desc" th:selected="${sort == 'title_desc'}">Tên Z–A</option>
-          <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá tăng dần</option>
-          <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá giảm dần</option>
-          <option value="newest" th:selected="${sort == 'newest'}">Mới nhất</option>
-          <option value="publication_date" th:selected="${sort == 'publication_date'}">Ngày xuất bản</option>
+          <option value="title" th:selected="${sort == 'title'}">Title A–Z</option>
+          <option value="title_desc" th:selected="${sort == 'title_desc'}">Title Z–A</option>
+          <option value="price_asc" th:selected="${sort == 'price_asc'}">Price: low to high</option>
+          <option value="price_desc" th:selected="${sort == 'price_desc'}">Price: high to low</option>
+          <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+          <option value="publication_date" th:selected="${sort == 'publication_date'}">Publication date</option>
         </select>
       </div>
-      <div class="col-6 col-lg-2"><label class="form-label" for="size">Số dòng</label>
+      <div class="col-6 col-lg-2"><label class="form-label" for="size">Rows</label>
         <select class="form-select" id="size" name="size">
           <option th:each="sizeOption : ${ {10,20,50,100} }" th:value="${sizeOption}"
                   th:text="${sizeOption}" th:selected="${pageSize == sizeOption}"></option>
         </select>
       </div>
-      <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Lọc sách</button>
-        <a class="btn btn-outline-secondary" th:href="@{/books}">Xoá bộ lọc</a></div>
+      <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Filter books</button>
+        <a class="btn btn-outline-secondary" th:href="@{/books}">Clear filters</a></div>
     </div>
   </form>
 
@@ -74,21 +74,21 @@
                                th:text="${item.title}"></a></h2>
         <div class="small text-muted text-truncate" th:text="${item.authorNames}"></div>
           <div class="fw-bold text-primary mt-2"
-             th:text="${#numbers.formatDecimal(item.listPrice,0,'COMMA',0,'POINT')} + ' đ'"></div>
+             th:text="${#numbers.formatDecimal(item.listPrice,0,'COMMA',0,'POINT')} + ' VND'"></div>
           <div class="small mt-1" th:classappend="${item.availableStock > 0} ? 'text-success' : 'text-danger'"
-               th:text="${item.availableStock > 0 ? 'Còn ' + item.availableStock + ' cuốn' : 'Tạm hết hàng'}"></div>
+               th:text="${item.availableStock > 0 ? 'In stock: ' + item.availableStock : 'Out of stock'}"></div>
           <div class="small text-muted mt-1" th:if="${item.reviewCount > 0}"
                th:text="'★ ' + ${#numbers.formatDecimal(item.averageRating,1,1)} + ' (' + ${item.reviewCount} + ')'"></div>
         </div>
       </article>
     </div>
   </div>
-  <div class="empty-state" th:unless="${books.hasContent()}">Không tìm thấy sách phù hợp với bộ lọc.</div>
+  <div class="empty-state" th:unless="${books.hasContent()}">No books match your filters.</div>
 
-  <nav class="mt-4" th:if="${books.totalPages > 1}" aria-label="Phân trang sách">
+  <nav class="mt-4" th:if="${books.totalPages > 1}" aria-label="Book pagination">
     <ul class="pagination justify-content-center flex-wrap">
       <li class="page-item" th:classappend="${books.first} ? 'disabled'">
-        <a class="page-link" th:href="@{/books(page=${books.number - 1},size=${pageSize},sort=${sort},q=${search.q},categoryId=${search.categoryId},authorId=${search.authorId},publisherId=${search.publisherId},minPrice=${search.minPrice},maxPrice=${search.maxPrice},inStock=${search.inStock})}">Trước</a>
+        <a class="page-link" th:href="@{/books(page=${books.number - 1},size=${pageSize},sort=${sort},q=${search.q},categoryId=${search.categoryId},authorId=${search.authorId},publisherId=${search.publisherId},minPrice=${search.minPrice},maxPrice=${search.maxPrice},inStock=${search.inStock})}">Previous</a>
       </li>
       <li class="page-item" th:each="n : ${#numbers.sequence(0, books.totalPages - 1)}"
           th:classappend="${n == books.number} ? 'active'">
@@ -96,7 +96,7 @@
            th:text="${n + 1}"></a>
       </li>
       <li class="page-item" th:classappend="${books.last} ? 'disabled'">
-        <a class="page-link" th:href="@{/books(page=${books.number + 1},size=${pageSize},sort=${sort},q=${search.q},categoryId=${search.categoryId},authorId=${search.authorId},publisherId=${search.publisherId},minPrice=${search.minPrice},maxPrice=${search.maxPrice},inStock=${search.inStock})}">Sau</a>
+        <a class="page-link" th:href="@{/books(page=${books.number + 1},size=${pageSize},sort=${sort},q=${search.q},categoryId=${search.categoryId},authorId=${search.authorId},publisherId=${search.publisherId},minPrice=${search.minPrice},maxPrice=${search.maxPrice},inStock=${search.inStock})}">Next</a>
       </li>
     </ul>
   </nav>

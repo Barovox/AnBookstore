@@ -38,20 +38,20 @@ public class FileStorageService {
             return null;
         }
         if (file.getSize() > MAX_SIZE) {
-            throw new BusinessException("IMAGE_TOO_LARGE", "Ảnh bìa không được vượt quá 2 MB");
+            throw new BusinessException("IMAGE_TOO_LARGE", "Cover image must not exceed 2 MB");
         }
         String contentType = file.getContentType() == null
                 ? ""
                 : file.getContentType().toLowerCase(Locale.ROOT);
         ImageType imageType = IMAGE_TYPES.get(contentType);
         if (imageType == null) {
-            throw new BusinessException("INVALID_IMAGE_TYPE", "Chỉ chấp nhận ảnh JPEG hoặc PNG");
+            throw new BusinessException("INVALID_IMAGE_TYPE", "Only JPEG or PNG images are accepted");
         }
 
         try {
             byte[] content = file.getBytes();
             if (!isValidImage(content, imageType.format())) {
-                throw new BusinessException("INVALID_IMAGE", "Tệp tải lên không phải ảnh hợp lệ");
+                throw new BusinessException("INVALID_IMAGE", "The uploaded file is not a valid image");
             }
             Files.createDirectories(coverDirectory);
             String filename = UUID.randomUUID() + imageType.extension();
@@ -59,7 +59,7 @@ public class FileStorageService {
                     StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             return "/uploads/covers/" + filename;
         } catch (IOException exception) {
-            throw new IllegalStateException("Không thể lưu ảnh bìa", exception);
+            throw new IllegalStateException("Could not save the cover image", exception);
         }
     }
 

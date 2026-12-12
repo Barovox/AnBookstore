@@ -38,13 +38,13 @@ public class ReviewService {
 
     public Review create(Customer customer, Long bookId, ReviewForm form) {
         if (!orders.hasDelivered(customer.getId(), bookId)) {
-            throw new BusinessException("REVIEW_NOT_ELIGIBLE", "Bạn chỉ có thể đánh giá sách đã nhận hàng");
+            throw new BusinessException("REVIEW_NOT_ELIGIBLE", "You can only review books you have received");
         }
         if (reviews.existsByCustomer_IdAndBook_Id(customer.getId(), bookId)) {
-            throw new BusinessException("REVIEW_EXISTS", "Bạn đã đánh giá sách này");
+            throw new BusinessException("REVIEW_EXISTS", "You have already reviewed this book");
         }
         Book book = books.findByIdAndActiveTrue(bookId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy sách"));
+                .orElseThrow(() -> new NotFoundException("Book not found"));
         Review review = reviews.save(new Review(book, customer, form.getRating(), normalizeComment(form.getComment())));
         audit.log("CREATE", "Review", review.getId());
         return review;
@@ -62,9 +62,9 @@ public class ReviewService {
 
     public void update(Customer customer, Long reviewId, ReviewForm form) {
         Review review = reviews.findByIdAndCustomer_Id(reviewId, customer.getId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy đánh giá"));
+                .orElseThrow(() -> new NotFoundException("Review not found"));
         if (!orders.hasDelivered(customer.getId(), review.getBook().getId())) {
-            throw new BusinessException("REVIEW_NOT_ELIGIBLE", "Bạn chỉ có thể sửa đánh giá cho sách đã nhận hàng");
+            throw new BusinessException("REVIEW_NOT_ELIGIBLE", "You can only edit reviews for books you have received");
         }
         review.setRating(form.getRating());
         review.setComment(normalizeComment(form.getComment()));
@@ -73,7 +73,7 @@ public class ReviewService {
 
     public void delete(Customer customer, Long reviewId) {
         Review review = reviews.findByIdAndCustomer_Id(reviewId, customer.getId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy đánh giá"));
+                .orElseThrow(() -> new NotFoundException("Review not found"));
         reviews.delete(review);
         audit.log("DELETE", "Review", reviewId);
     }

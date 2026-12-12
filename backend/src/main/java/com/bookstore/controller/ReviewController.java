@@ -30,11 +30,11 @@ public class ReviewController {
     public String create(@PathVariable Long bookId, @Valid @ModelAttribute("reviewForm") ReviewForm form,
                          BindingResult result, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Điểm đánh giá phải từ 1 đến 5.");
+            redirectAttributes.addFlashAttribute("error", "Rating must be between 1 and 5.");
             return "redirect:/books/" + bookId;
         }
         reviews.create(users.getCurrentCustomer(), bookId, form);
-        redirectAttributes.addFlashAttribute("success", "Cảm ơn bạn đã gửi đánh giá.");
+        redirectAttributes.addFlashAttribute("success", "Thank you for your review.");
         return "redirect:/books/" + bookId;
     }
 
@@ -49,18 +49,18 @@ public class ReviewController {
     public String update(@PathVariable Long reviewId, @Valid @ModelAttribute("reviewForm") ReviewForm form,
                          BindingResult result, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Điểm đánh giá phải từ 1 đến 5.");
+            redirectAttributes.addFlashAttribute("error", "Rating must be between 1 and 5.");
             return "redirect:/my/reviews";
         }
         reviews.update(users.getCurrentCustomer(), reviewId, form);
-        redirectAttributes.addFlashAttribute("success", "Đã cập nhật đánh giá.");
+        redirectAttributes.addFlashAttribute("success", "Review updated.");
         return "redirect:/my/reviews";
     }
 
     @PostMapping("/my/reviews/{reviewId}/delete")
     public String delete(@PathVariable Long reviewId, RedirectAttributes redirectAttributes) {
         reviews.delete(users.getCurrentCustomer(), reviewId);
-        redirectAttributes.addFlashAttribute("success", "Đã xoá đánh giá.");
+        redirectAttributes.addFlashAttribute("success", "Review deleted.");
         return "redirect:/my/reviews";
     }
 }

@@ -41,7 +41,7 @@ public class ManagerReferenceController {
     @PostMapping("/categories")
     public String createCategory(@ModelAttribute ReferenceForm form, RedirectAttributes ra) {
         references.saveCategory(null, form);
-        ra.addFlashAttribute("success", "Đã thêm thể loại.");
+        ra.addFlashAttribute("success", "Category added.");
         return "redirect:/manager/categories";
     }
 
@@ -49,14 +49,14 @@ public class ManagerReferenceController {
     public String updateCategory(@PathVariable Long id, @ModelAttribute ReferenceForm form,
                                  RedirectAttributes ra) {
         references.saveCategory(id, form);
-        ra.addFlashAttribute("success", "Đã cập nhật thể loại.");
+        ra.addFlashAttribute("success", "Category updated.");
         return "redirect:/manager/categories";
     }
 
     @PostMapping("/categories/{id}/delete")
     public String deleteCategory(@PathVariable Long id, RedirectAttributes ra) {
         references.deleteCategory(id);
-        ra.addFlashAttribute("success", "Đã xoá thể loại.");
+        ra.addFlashAttribute("success", "Category deleted.");
         return "redirect:/manager/categories";
     }
 
@@ -78,21 +78,21 @@ public class ManagerReferenceController {
     @PostMapping("/authors")
     public String createAuthor(@ModelAttribute ReferenceForm form, RedirectAttributes ra) {
         references.saveAuthor(null, form);
-        ra.addFlashAttribute("success", "Đã thêm tác giả.");
+        ra.addFlashAttribute("success", "Author added.");
         return "redirect:/manager/authors";
     }
 
     @PostMapping("/authors/{id}")
     public String updateAuthor(@PathVariable Long id, @ModelAttribute ReferenceForm form, RedirectAttributes ra) {
         references.saveAuthor(id, form);
-        ra.addFlashAttribute("success", "Đã cập nhật tác giả.");
+        ra.addFlashAttribute("success", "Author updated.");
         return "redirect:/manager/authors";
     }
 
     @PostMapping("/authors/{id}/delete")
     public String deleteAuthor(@PathVariable Long id, RedirectAttributes ra) {
         references.deleteAuthor(id);
-        ra.addFlashAttribute("success", "Đã xoá tác giả.");
+        ra.addFlashAttribute("success", "Author deleted.");
         return "redirect:/manager/authors";
     }
 
@@ -114,21 +114,21 @@ public class ManagerReferenceController {
     @PostMapping("/publishers")
     public String createPublisher(@ModelAttribute ReferenceForm form, RedirectAttributes ra) {
         references.savePublisher(null, form);
-        ra.addFlashAttribute("success", "Đã thêm nhà xuất bản.");
+        ra.addFlashAttribute("success", "Publisher added.");
         return "redirect:/manager/publishers";
     }
 
     @PostMapping("/publishers/{id}")
     public String updatePublisher(@PathVariable Long id, @ModelAttribute ReferenceForm form, RedirectAttributes ra) {
         references.savePublisher(id, form);
-        ra.addFlashAttribute("success", "Đã cập nhật nhà xuất bản.");
+        ra.addFlashAttribute("success", "Publisher updated.");
         return "redirect:/manager/publishers";
     }
 
     @PostMapping("/publishers/{id}/delete")
     public String deletePublisher(@PathVariable Long id, RedirectAttributes ra) {
         references.deletePublisher(id);
-        ra.addFlashAttribute("success", "Đã xoá nhà xuất bản.");
+        ra.addFlashAttribute("success", "Publisher deleted.");
         return "redirect:/manager/publishers";
     }
 }

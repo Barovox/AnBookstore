@@ -66,13 +66,13 @@ public class CatalogController {
                        Model model) {
         Sort sortBy = SORTS.get(sort);
         if (sortBy == null) {
-            throw new BusinessException("INVALID_SORT", "Tiêu chí sắp xếp không hợp lệ");
+            throw new BusinessException("INVALID_SORT", "Invalid sort option");
         }
         if (!PAGE_SIZES.contains(size)) {
-            throw new BusinessException("INVALID_PAGE_SIZE", "Số dòng mỗi trang phải là 10, 20, 50 hoặc 100");
+            throw new BusinessException("INVALID_PAGE_SIZE", "Rows per page must be 10, 20, 50 or 100");
         }
         if (page < 0) {
-            throw new BusinessException("INVALID_PAGE", "Số trang không hợp lệ");
+            throw new BusinessException("INVALID_PAGE", "Invalid page number");
         }
         var result = books.search(search, PageRequest.of(page, size, sortBy));
         model.addAttribute("books", result);

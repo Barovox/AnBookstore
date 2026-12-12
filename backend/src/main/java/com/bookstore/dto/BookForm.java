@@ -22,7 +22,7 @@ public class BookForm {
     private String title;
 
     @Size(max = 17)
-    @Pattern(regexp = "^(97[89])?[0-9Xx-]{10,17}$", message = "ISBN không đúng định dạng")
+    @Pattern(regexp = "^(97[89])?[0-9Xx-]{10,17}$", message = "Invalid ISBN format")
     private String isbn;
 
     @Size(max = 255)
@@ -56,7 +56,7 @@ public class BookForm {
     private String format;
 
     @NotNull
-    @DecimalMin(value = "0.01", message = "Giá bán phải lớn hơn 0")
+    @DecimalMin(value = "0.01", message = "Price must be greater than 0")
     private BigDecimal listPrice;
 
     @Min(1)
