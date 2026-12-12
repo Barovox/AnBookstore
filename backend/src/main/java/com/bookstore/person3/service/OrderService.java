@@ -8,7 +8,9 @@ import com.bookstore.person3.entity.*;
 import com.bookstore.person3.repository.*;
 import com.bookstore.service.AuditService;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -40,7 +42,7 @@ public class OrderService {
  private void cancelAndRestock(Order o){restock(o);o.setStatus(OrderStatus.CANCELLED);audit.log("STATUS","Order",o.getId());}
  private void restock(Order o){for(OrderDetail d:details.findByOrderId(o.getId()))books.increaseStock(d.getBookId(),d.getQuantity());}
  @Transactional(readOnly=true) public boolean hasDelivered(Long userId,Long bookId){return orders.hasDeliveredBook(userId,bookId);}
- @Transactional(readOnly=true) public Page<Order> managerSearch(OrderStatus status,LocalDate from,LocalDate to,BigDecimal minAmount,BigDecimal maxAmount,String keyword,Pageable p){if(from!=null&&to!=null&&from.isAfter(to))throw new BusinessException("INVALID_DATE_RANGE","Ngày bắt đầu không được sau ngày kết thúc");if(minAmount!=null&&minAmount.signum()<0||maxAmount!=null&&maxAmount.signum()<0)throw new BusinessException("INVALID_AMOUNT","Giá trị lọc không được âm");if(minAmount!=null&&maxAmount!=null&&minAmount.compareTo(maxAmount)>0)throw new BusinessException("INVALID_AMOUNT_RANGE","Giá trị tối thiểu không được lớn hơn tối đa");OffsetDateTime f=from==null?null:from.atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();OffsetDateTime t=to==null?null:to.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();return orders.searchManager(status,f,t,keyword==null||keyword.isBlank()?null:keyword.trim(),minAmount,maxAmount,p);}
+ @Transactional(readOnly=true) public Page<Order> managerSearch(OrderStatus status,LocalDate from,LocalDate to,BigDecimal minAmount,BigDecimal maxAmount,String keyword,Pageable p){if(from!=null&&to!=null&&from.isAfter(to))throw new BusinessException("INVALID_DATE_RANGE","Ngày bắt đầu không được sau ngày kết thúc");if(minAmount!=null&&minAmount.signum()<0||maxAmount!=null&&maxAmount.signum()<0)throw new BusinessException("INVALID_AMOUNT","Giá trị lọc không được âm");if(minAmount!=null&&maxAmount!=null&&minAmount.compareTo(maxAmount)>0)throw new BusinessException("INVALID_AMOUNT_RANGE","Giá trị tối thiểu không được lớn hơn tối đa");OffsetDateTime f=from==null?null:from.atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();OffsetDateTime t=to==null?null:to.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();return orders.findAll(OrderSpecifications.managerSearch(status,f,t,keyword,minAmount,maxAmount),PageRequest.of(p.getPageNumber(),p.getPageSize(),Sort.by(Sort.Direction.DESC,"orderDate")));}
  @Transactional(readOnly=true) public Order findManagerOrder(Long id){return orders.findById(id).orElseThrow(()->new NotFoundException("Không tìm thấy đơn hàng"));}
  @Transactional(readOnly=true) public List<OrderDetail> details(Long orderId){return details.findByOrderId(orderId);}
  public void cancelExpiredPending(){List<Order> expired=orders.findByStatusAndOrderDateBefore(OrderStatus.PENDING,OffsetDateTime.now().minusHours(24));for(Order o:expired){Order locked=orders.findByIdForUpdate(o.getId()).orElse(null);if(locked!=null&&locked.getStatus()==OrderStatus.PENDING)cancelAndRestock(locked);}}
