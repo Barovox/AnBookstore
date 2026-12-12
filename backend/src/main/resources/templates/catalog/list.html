@@ -5,7 +5,7 @@
   <header class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
     <div><p class="eyebrow mb-1">AN BOOKSTORE</p><h1 class="h2 mb-0">Danh mục sách</h1></div>
     <span class="text-muted" th:if="${books.totalElements > 0}"
-          th:text="'Hiển thị ' + ${books.number * books.size + 1} + '–' + ${T(java.lang.Math).min((books.number + 1) * books.size, books.totalElements)} + ' / ' + ${books.totalElements}"></span>
+          th:text="'Hiển thị ' + ${books.number * books.size + 1} + '–' + ${T(java.lang.Math).min(1L * (books.number + 1) * books.size, books.totalElements)} + ' / ' + ${books.totalElements}"></span>
   </header>
 
   <form class="surface p-3 p-lg-4 mb-4" method="get" th:action="@{/books}" th:object="${search}">
