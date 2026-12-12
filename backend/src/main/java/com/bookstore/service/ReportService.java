@@ -1,11 +1,11 @@
 package com.bookstore.service;
 
-import com.bookstore.dto.CategorySales;
+import com.bookstore.person3.dto.CategorySales;
 import com.bookstore.entity.BookInventory;
 import com.bookstore.entity.Category;
 import com.bookstore.exception.BusinessException;
 import com.bookstore.exception.NotFoundException;
-import com.bookstore.repository.OrderDetailRepository;
+import com.bookstore.person3.repository.OrderDetailRepository;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
@@ -36,14 +36,14 @@ public class ReportService {
     private static final int TOP_N = 5;          // rows in the top/bottom tables
 
     private final OrderDetailRepository orderDetailRepository;
-    private final CategoryService categoryService;
+    private final ManagerReferenceService referenceService;
     private final BookService bookService;
 
     public ReportService(OrderDetailRepository orderDetailRepository,
-                         CategoryService categoryService,
+                         ManagerReferenceService referenceService,
                          BookService bookService) {
         this.orderDetailRepository = orderDetailRepository;
-        this.categoryService = categoryService;
+        this.referenceService = referenceService;
         this.bookService = bookService;
     }
 
@@ -97,7 +97,7 @@ public class ReportService {
     }
 
     public List<Category> getCategories() {
-        return categoryService.findAll();
+        return referenceService.categories();
     }
 
     /** Books with quantity_on_hand <= reorder_level. */
@@ -180,7 +180,7 @@ public class ReportService {
     }
 
     private String findCategoryName(Long categoryId) {
-        return categoryService.findAll().stream()
+        return referenceService.categories().stream()
                 .filter(category -> category.getId().equals(categoryId))
                 .map(Category::getName)
                 .findFirst()

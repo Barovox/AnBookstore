@@ -252,4 +252,10 @@ public class BookService {
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
+
+    /** Books at or below their reorder level (admin report and LowStockJob). */
+    @Transactional(readOnly = true)
+    public List<BookInventory> findLowStock() {
+        return inventory.findLowStock();
+    }
 }

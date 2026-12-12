@@ -34,4 +34,12 @@ public interface BookInventoryRepository extends JpaRepository<BookInventory, Lo
             where inventory.bookId = :bookId
             """)
     int increaseOnHand(@Param("bookId") Long bookId, @Param("quantity") int quantity);
+
+    /** Books at or below their reorder level, lowest stock first (used by the admin report). */
+    @Query("""
+            SELECT i FROM BookInventory i JOIN FETCH i.book
+            WHERE i.quantityOnHand <= i.reorderLevel
+            ORDER BY i.quantityOnHand ASC
+            """)
+    List<BookInventory> findLowStock();
 }

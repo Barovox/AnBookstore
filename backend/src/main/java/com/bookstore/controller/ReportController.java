@@ -1,6 +1,6 @@
 package com.bookstore.controller;
 
-import com.bookstore.dto.CategorySales;
+import com.bookstore.person3.dto.CategorySales;
 import com.bookstore.service.ReportService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
