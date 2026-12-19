@@ -2,7 +2,10 @@
 -- Source: public product feed of the publisher's own store, https://nxbkimdong.com.vn (read on 2026-12-12).
 -- Title, ISBN, authors, page count, format, weight and cover price come from that feed;
 -- the link after each book is its product page.
--- Not in the feed, so left NULL: publication date. Descriptions and cover images are not copied (copyright).
+-- Not in the feed, so left NULL: publication date. Descriptions are not copied (copyright).
+-- Cover images: small copies (max 420 px) of the covers on each product page, stored in
+-- backend/src/main/resources/static/images/covers/<isbn>.jpg for this class project only;
+-- the covers remain the property of NXB Kim Dong.
 -- Stock (20 copies, reorder level 5) is a demo value for this shop, not publisher data.
 --
 -- Load after the app has started once (Flyway creates the tables):
@@ -157,8 +160,9 @@ INSERT INTO author (first_name, last_name)
 SELECT DISTINCT s.first_name, s.last_name FROM seed_author s
 WHERE NOT EXISTS (SELECT 1 FROM author a WHERE a.first_name = s.first_name AND a.last_name = s.last_name);
 
-INSERT INTO book (isbn, title, publisher_id, category_id, page_count, format, list_price, weight_grams)
-SELECT s.isbn, s.title, p.publisher_id, c.category_id, s.pages, s.format, s.price, s.weight
+INSERT INTO book (isbn, title, publisher_id, category_id, page_count, format, list_price, weight_grams, cover_image_url)
+SELECT s.isbn, s.title, p.publisher_id, c.category_id, s.pages, s.format, s.price, s.weight,
+       '/images/covers/' || s.isbn || '.jpg'
 FROM seed_book s
 JOIN publisher p ON p.publisher_name = 'NXB Kim Đồng'
 JOIN category c ON c.category_name = s.category;

@@ -94,6 +94,11 @@ psql -h localhost -U bookstore -d bookstore -f database/sql/sample_books.sql
 ```
 Replace `bookstore` after `-U` with your `DB_USERNAME` if it is different.
 
+The sample books get cover images from `backend/src/main/resources/static/images/covers/`.
+If your database already had the sample books before the covers were added (for example the
+Supabase database), run `database/sql/sample_book_covers.sql` once, with `psql` or in the
+Supabase SQL Editor. It only fills books that have no cover yet.
+
 ## 8. Run tests
 ```bash
 cd backend
