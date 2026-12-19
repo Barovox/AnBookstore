@@ -10,6 +10,10 @@ authors and publishers under `/manager/books`, `/manager/categories`, `/manager/
 and `/manager/publishers`. Customers can review delivered books and manage their reviews at
 `/my/reviews`.
 
+When an administrator locks an account, its existing authenticated session is invalidated on
+the account's next application request. Existing sessions are also invalidated after a role
+change so they cannot keep using stale permissions.
+
 ## 2. Team members and roles
 | Member | Responsibilities |
 |---|---|

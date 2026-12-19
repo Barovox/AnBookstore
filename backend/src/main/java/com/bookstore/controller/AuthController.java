@@ -33,6 +33,8 @@ public class AuthController {
                     + " minutes after " + UserService.MAX_FAILED_ATTEMPTS + " failed login attempts. Please try again later.");
         } else if ("disabled".equals(error)) {
             model.addAttribute("loginError", "This account has been disabled. Please contact an administrator.");
+        } else if ("roleChanged".equals(error)) {
+            model.addAttribute("loginError", "Your account role changed. Please log in again.");
         } else if (error != null) {
             model.addAttribute("loginError", "Incorrect email or password.");
         }

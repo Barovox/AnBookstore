@@ -1,5 +1,6 @@
 package com.bookstore.config;
 
+import com.bookstore.service.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -8,6 +9,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 /** URL rules by role, session form login, BCrypt, CSRF and a CSP header. */
 @Configuration
@@ -33,7 +35,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    LoginSuccessHandler loginSuccessHandler,
-                                                   LoginFailureHandler loginFailureHandler) throws Exception {
+                                                   LoginFailureHandler loginFailureHandler,
+                                                   UserService userService) throws Exception {
         http
             // 1. URL rules (first match wins)
             .authorizeHttpRequests(auth -> auth
@@ -68,6 +71,7 @@ public class SecurityConfig {
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)));
 
+        http.addFilterBefore(new AccountStatusFilter(userService), AuthorizationFilter.class);
         return http.build();
     }
 }
