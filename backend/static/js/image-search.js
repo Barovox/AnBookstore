@@ -30,6 +30,13 @@ document.addEventListener("DOMContentLoaded", () => {
         item.append(link, score);
         results.append(item);
       }
+      if (data.matches.length > 0 && !data.confident) {
+        const warning = document.createElement("div");
+        warning.className = "alert alert-warning mt-2 mb-0";
+        warning.textContent = "Not sure about this one: the book may not be in our catalog. "
+          + "Check the suggestions below, or try a straight, well-lit photo of the front cover.";
+        status.append(warning);
+      }
       if (data.title_estimate && data.matches.length === 0) {
         status.textContent += " No matching books are currently in the catalog.";
       }

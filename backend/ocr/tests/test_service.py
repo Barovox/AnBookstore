@@ -56,6 +56,13 @@ class DecodeTests(TestCase):
         with patch("ocr.images.MAX_IMAGE_PIXELS", 100), self.assertRaises(ImageTooLarge):
             decode_image(photo())
 
+    def test_large_phone_photo_is_scaled_down_and_kept_upright(self):
+        stream, exif = BytesIO(), Image.Exif()
+        exif[0x0112] = 6  # stored sideways, as phones do
+        Image.new("RGB", (400, 300), "white").save(stream, "JPEG", exif=exif)
+        with patch("ocr.images.OCR_PIXELS", 30_000):
+            self.assertEqual(decode_image(stream).size, (150, 200))
+
 
 class ServiceTests(TestCase):
     def setUp(self):

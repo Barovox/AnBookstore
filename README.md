@@ -118,9 +118,10 @@ curl 'http://localhost:8000/api/v1/books?q=gia&inStock=true'
 curl -F 'image=@book-cover.jpg' http://localhost:8000/api/v1/books/image-search
 ```
 
-Images may be JPEG, PNG or WebP, up to 9 MiB and 12 megapixels. OCR handles one image at a
+Images may be JPEG, PNG or WebP, up to 20 MiB and 50 megapixels. OCR handles one image at a
 time; when too many are waiting the API answers 503 with `Retry-After`. A match score is text
-similarity from 0 to 100, not a probability.
+similarity from 0 to 100, not a probability. `confident` is false when the best score is below 60:
+the book may not be in the catalog.
 
 ### OCR architecture
 

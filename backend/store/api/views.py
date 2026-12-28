@@ -15,7 +15,7 @@ from ocr.errors import ImageTooLarge
 from ocr.service import ocr_service
 
 from ..forms import ReportForm
-from ..catalog import BookSearchForm, rank_book_matches, search_books, with_details
+from ..catalog import CONFIDENT_SCORE, BookSearchForm, rank_book_matches, search_books, with_details
 from ..models import Author, Book, Category, Publisher, Review
 from ..reports import category_sales
 from .errors import BadParameter
@@ -24,7 +24,7 @@ from .serializers import (
     PublisherSerializer, ReviewSerializer,
 )
 
-MAX_IMAGE_BYTES = 9 * 1024 * 1024
+MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
 
 class PageForm(forms.Form):
@@ -107,7 +107,7 @@ class OcrView(APIView):
         if len(uploads) != 1:
             raise BadParameter("Upload exactly one file in the 'image' field.")
         if uploads[0].size > MAX_IMAGE_BYTES:
-            raise ImageTooLarge("Image must not exceed 9 MiB.")
+            raise ImageTooLarge("Image must not exceed 20 MiB.")
         return ocr_service.recognize(uploads[0])
 
     def post(self, request):
@@ -124,7 +124,11 @@ class BookImageSearchView(OcrView):
         matches = rank_book_matches(result["title_estimate"], books, result["text"])
         for match in matches:
             match["url"] = reverse("book_detail", args=(match["id"],))
-        return Response({"title_estimate": result["title_estimate"], "matches": matches})
+        return Response({
+            "title_estimate": result["title_estimate"],
+            "confident": bool(matches) and matches[0]["score"] >= CONFIDENT_SCORE,
+            "matches": matches,
+        })
 
 
 class IsAdmin(BasePermission):

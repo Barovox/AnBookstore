@@ -155,11 +155,17 @@ class ImageSearchTests(BookstoreTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["matches"][0]["id"], self.book.pk)
         self.assertEqual(response.json()["matches"][0]["url"], f"/books/{self.book.pk}")
+        self.assertTrue(response.json()["confident"])
+
+    def test_says_when_the_match_is_uncertain(self):
+        for text in ("INVOICE 2026 TOTAL 45 USD", ""):
+            with patch("store.api.views.ocr_service.recognize", return_value={"title_estimate": text, "text": text}):
+                self.assertFalse(self.client.post(self.url, {"image": cover()}).json()["confident"])
 
     def test_upload_errors(self):
         self.assertEqual(self.client.post(self.url).status_code, 400)
         self.assertEqual(self.client.post(self.url, {"image": [cover(), cover()]}).status_code, 400)
-        big = SimpleUploadedFile("c.png", b"x" * (9 * 1024 * 1024 + 1))
+        big = SimpleUploadedFile("c.png", b"x" * (20 * 1024 * 1024 + 1))
         self.assertEqual(self.client.post(self.url, {"image": big}).status_code, 413)
         text = SimpleUploadedFile("c.png", b"text")
         response = self.client.post(self.url, {"image": text})
