@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4"><div class="book-cover detail-cover rounded-4">{% if item.cover_image_url %}<img src="{{ item.cover_image_url }}" alt="{{ item.title }}">{% else %}<span>AN<br>BOOKSTORE</span>{% endif %}</div></div>
+  <div class="col-md-8">
+    <p class="eyebrow">{{ item.category.name }}</p><h1 class="display-6 fw-bold">{{ item.title }}</h1>
+    {% if item.subtitle %}<p class="text-muted">{{ item.subtitle }}</p>{% endif %}
+    <p><strong>Author:</strong> {{ authorNames }}</p><p><strong>Publisher:</strong> {{ item.publisher.name }}</p>
+    {% if item.isbn %}<p><strong>ISBN:</strong> {{ item.isbn }}</p>{% endif %}
+    {% if item.publication_date %}<p><strong>Publication date:</strong> {{ item.publication_date }}</p>{% endif %}
+    <p class="h3 text-primary fw-bold">{{ item.list_price }} VND</p>
+    <p class="{% if availableStock > 0 %}text-success{% else %}text-danger{% endif %}">{% if availableStock > 0 %}In stock: {{ availableStock }}{% else %}Out of stock{% endif %}</p>
+    {% if availableStock > 0 %}
+    <form action="/cart/add" method="post" class="d-flex gap-2 mb-3">{% csrf_token %}<input type="hidden" name="bookId" value="{{ item.id }}"><input class="form-control" style="max-width:100px" type="number" name="quantity" value="1" min="1" max="{{ availableStock }}"><button class="btn btn-primary" type="submit">Add to cart</button></form>
+    {% endif %}
+    {% if request.session.role == "CUSTOMER" %}<form action="/wishlist/{{ item.id }}/add" method="post">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Add to wishlist</button></form>{% endif %}
+    <p class="mt-4 text-secondary" style="white-space:pre-line">{{ item.description }}</p>
+  </div>
+</div>
+<section class="mt-5"><h2 class="h3">Reader reviews</h2>
+{% if canReview %}<form action="/books/{{ item.id }}/reviews" method="post" class="surface p-3 mb-3">{% csrf_token %}<label class="form-label">Rating</label><select class="form-select mb-2" name="rating">{% for n in "12345" %}<option value="{{ n }}">{{ n }} / 5</option>{% endfor %}</select><textarea class="form-control mb-2" name="comment" maxlength="3000"></textarea><button class="btn btn-primary" type="submit">Submit review</button></form>{% endif %}
+{% for review in reviews %}<div class="surface p-3 mb-3"><strong>{{ review.customer.full_name }}</strong><span class="text-warning"> ★ {{ review.rating }}/5</span>{% if review.comment %}<p class="mt-2 mb-1">{{ review.comment }}</p>{% endif %}</div>{% empty %}<div class="empty-state">No reviews for this book yet.</div>{% endfor %}
+</section>
+{% endblock %}

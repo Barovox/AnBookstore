@@ -22,26 +22,27 @@ change so they cannot keep using stale permissions.
 | Person 3 | Cart, Order, Recommendations, Shared UI |
 
 ## 3. Tech stack
-Java 17 · Spring Boot 3.5.7 · Spring Security · Thymeleaf · Bootstrap 5 · PostgreSQL 16 · Flyway · Apache POI · Chart.js 4
+Python 3.11 · Django 4.2 · Django sessions · Bootstrap 5 · PostgreSQL 16 · OpenPyXL · Chart.js 4
 
 ## 4. Requirements
-- JDK 17+
-- Maven 3.9+ (or the Maven bundled with IntelliJ)
+- Python 3.11+
 - PostgreSQL 14+ or Docker
 
 ## 5. Setup
 ```bash
-cp .env.example .env        # then set DB_PASSWORD and the test passwords
-docker compose up -d db     # start PostgreSQL with Docker
+cp .env.example .env
+docker compose up -d db
+cd backend
+python3 -m pip install -r requirements.txt
+python3 manage.py runserver
 ```
 
 ## 6. Environment variables
 See `.env.example`. Required: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 
 ## 6.1 Use Supabase PostgreSQL
-The Spring Boot app connects to Supabase with the PostgreSQL JDBC driver already included
-in `backend/pom.xml`; do not install `@supabase/supabase-js` or `@supabase/ssr` for this
-Java backend.
+The Django app reads the existing `bookstore` PostgreSQL schema. Configure the pooler connection
+through `.env`; `DB_URL` may use the original JDBC form or a standard PostgreSQL URL.
 
 1. Create a Supabase project and set its database password.
 2. In the Supabase Dashboard, open **Connect** and choose the **Session pooler** connection
@@ -50,7 +51,7 @@ Java backend.
    database password into `.env` (not `.env.example`). Use a JDBC URL:
 
    ```dotenv
-   SPRING_PROFILES_ACTIVE=dev
+   DJANGO_DEBUG=true
    DB_URL=jdbc:postgresql://<pooler-host>:<port>/postgres?sslmode=require
    DB_USERNAME=postgres.<project-ref>
    DB_PASSWORD=<your-supabase-database-password>
@@ -62,12 +63,11 @@ Java backend.
 4. Start the app from `backend/`:
 
    ```bash
-   mvn spring-boot:run
+   python3 manage.py runserver
    ```
 
-   Flyway automatically creates the app's `bookstore` schema and applies migrations V1–V4
-   on first startup. The application connects directly to PostgreSQL, so you do not need to
-   expose the `bookstore` schema through Supabase's Data API.
+   The existing schema is managed by the SQL migrations in `database/sql` and
+   `backend/src/main/resources/db/migration`. The Django models use those tables directly.
 5. In Supabase **SQL Editor**, confirm the tables were created:
 
    ```sql
@@ -77,15 +77,15 @@ Java backend.
    ORDER BY tablename;
    ```
 
-For production, set `SPRING_PROFILES_ACTIVE=prod` and the same three database variables in
-the hosting provider's secret/environment-variable settings instead of uploading `.env`.
+For production, set `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY`, `ALLOWED_HOSTS`, and the
+three database variables in the hosting provider's secret/environment settings.
 
 ## 7. Run locally
 ```bash
 cd backend
-mvn spring-boot:run
+python3 manage.py runserver
 ```
-Open http://localhost:8080
+Open http://localhost:8000
 
 Optional: load 50 real books (NXB Kim Đồng catalog; safe to run more than once). Run it from the
 repository root after the app has started once, so Flyway has created the tables:
@@ -102,7 +102,7 @@ Supabase SQL Editor. It only fills books that have no cover yet.
 ## 8. Run tests
 ```bash
 cd backend
-mvn test
+python3 manage.py test
 ```
 
 ## 9. Known limitations

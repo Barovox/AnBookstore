@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Your cart</h1>
+{% if lines %}
+<table class="table bg-white"><thead><tr><th>Book</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead><tbody>
+{% for line in lines %}<tr><td><a href="/books/{{ line.book.id }}">{{ line.book.title }}</a></td><td><form action="/cart/update" method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="bookId" value="{{ line.book.id }}"><input class="form-control" style="max-width:90px" type="number" name="quantity" value="{{ line.quantity }}" min="0" max="99"><button class="btn btn-outline-primary btn-sm">Update</button></form></td><td>{{ line.line_total }} VND</td><td><form action="/cart/remove" method="post">{% csrf_token %}<input type="hidden" name="bookId" value="{{ line.book.id }}"><button class="btn btn-outline-danger btn-sm">Remove</button></form></td></tr>{% endfor %}
+</tbody></table><div class="d-flex justify-content-between"><strong>Subtotal: {{ subtotal }} VND</strong><a class="btn btn-primary" href="/checkout">Checkout</a></div>
+{% else %}<div class="empty-state">Your cart is empty.</div>{% endif %}
+{% endblock %}

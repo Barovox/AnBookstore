@@ -1,16 +1,7 @@
-# Stage 1: build the jar
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM python:3.11-slim
 WORKDIR /app
-COPY pom.xml .
-# Download dependencies first so Docker can cache them
-RUN mvn -q dependency:go-offline
-COPY src ./src
-RUN mvn -q package -DskipTests
-
-# Stage 2: run on a slim JRE
-FROM eclipse-temurin:17-jre
-WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-ENV SPRING_PROFILES_ACTIVE=prod
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]

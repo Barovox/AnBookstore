@@ -15,11 +15,13 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      SPRING_PROFILES_ACTIVE: dev
+      DJANGO_DEBUG: "true"
       DB_URL: jdbc:postgresql://db:5432/bookstore
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
       APP_FILE_STORAGE_COVERS_DIR: /app/uploads/covers
     ports:
-      - "8080:8080"
+      - "8000:8000"
     depends_on:
       - db
     volumes:
