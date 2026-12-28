@@ -87,6 +87,30 @@ python3 manage.py runserver
 ```
 Open http://localhost:8000
 
+### Search the catalog by cover image
+
+Run the FA-YOLOCR Flask service from its project folder on port 5000. When Django runs
+directly on the same host, its default `OCR_API_URL` is `http://127.0.0.1:5000`. On
+`/books`, upload a JPEG, PNG, or WebP cover (up to 9 MiB). Django sends it to
+`POST /api/v1/ocr`, reads `title_estimate`, and returns the closest active catalog titles.
+The returned match score is text similarity, not a probability that OCR is correct.
+
+The Django endpoint is `POST /api/v1/books/image-search` with a multipart `image` field.
+For example:
+
+```bash
+curl -s -c /tmp/anbookstore-cookies.txt http://localhost:8000/books >/dev/null
+CSRF_TOKEN=$(awk '$6 == "csrftoken" { print $7 }' /tmp/anbookstore-cookies.txt)
+curl -b /tmp/anbookstore-cookies.txt \
+  -H "X-CSRFToken: $CSRF_TOKEN" \
+  -F 'image=@book-cover.jpg' \
+  http://localhost:8000/api/v1/books/image-search
+```
+
+The OCR service must be reachable from the Django process. If Django runs in Docker,
+set `OCR_API_URL` in `.env` to the OCR container's reachable hostname and port rather
+than `127.0.0.1`.
+
 Optional: load 50 real books (NXB Kim Đồng catalog; safe to run more than once). Run it from the
 repository root after the app has started once, so Flyway has created the tables:
 ```bash

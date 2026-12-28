@@ -8,6 +8,7 @@ from django.db import models as django_models
 from django.db.models import Avg, Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from openpyxl import Workbook
 
@@ -17,6 +18,7 @@ from .models import (
     Customer, Employee, LoginLock, OrderDetail, Publisher, Review, SalesOrder,
     WishlistItem, ViewHistory,
 )
+from .ocr import OCRServiceError, rank_book_matches, recognize_cover
 
 
 def get_current_customer(request):
@@ -201,6 +203,36 @@ def catalog_detail(request, book_id):
         "reviews": reviews,
         "canReview": bool(delivered and not already),
         "alreadyReviewed": bool(already),
+    })
+
+
+@require_POST
+def image_book_search(request):
+    uploads = request.FILES.getlist("image")
+    if len(uploads) != 1 or not uploads[0].name:
+        return JsonResponse({"error": "Upload exactly one file in the 'image' field."}, status=400)
+    upload = uploads[0]
+    if upload.size > 9 * 1024 * 1024:
+        return JsonResponse({"error": "Image must not exceed 9 MiB."}, status=413)
+
+    try:
+        ocr_result = recognize_cover(upload)
+    except OCRServiceError as error:
+        status = error.status_code if error.status_code in (400, 413, 415, 504) else 502
+        return JsonResponse({"error": error.message}, status=status)
+
+    title = ocr_result["title_estimate"].strip()
+    if not title:
+        title = ocr_result.get("text", "").strip()
+    books = Book.objects.filter(is_active=True).values(
+        "id", "title", "subtitle", "isbn", "cover_image_url"
+    )
+    matches = rank_book_matches(title, books)
+    for match in matches:
+        match["url"] = reverse("book_detail", args=(match["id"],))
+    return JsonResponse({
+        "title_estimate": ocr_result["title_estimate"],
+        "matches": matches,
     })
 
 

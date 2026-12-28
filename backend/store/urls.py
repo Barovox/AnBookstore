@@ -10,6 +10,7 @@ urlpatterns = [
     path("register", views.register_view, name="register"),
     path("books", views.catalog_list, name="catalog"),
     path("books/<int:book_id>", views.catalog_detail, name="book_detail"),
+    path("api/v1/books/image-search", views.image_book_search, name="image_book_search"),
     path("books/<int:book_id>/reviews", views.review_create, name="review_create"),
     path("cart", views.cart_view, name="cart"),
     path("cart/add", views.cart_add, name="cart_add"),
