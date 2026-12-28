@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load bookstore %}
 {% block title %}Book catalog{% endblock %}
 {% block content %}
 <h1 class="h2 mb-3">Book catalog</h1>
 <section class="surface p-3 mb-4">
   <h2 class="h5">Find a book from its cover</h2>
-  <form id="image-book-search" class="d-flex flex-wrap gap-2 align-items-end">
-    {% csrf_token %}
+  <form id="image-book-search" class="d-flex flex-wrap gap-2 align-items-end"
+        data-api-url="{% url 'image_book_search' %}">
     <div>
       <label class="form-label" for="book-cover-upload">Book cover image</label>
       <input id="book-cover-upload" class="form-control" type="file" name="image"
@@ -36,56 +37,11 @@
   <div class="col-6 col-md-4 col-xl-3">
     <article class="book-card h-100">
       <a class="book-cover" href="/books/{{ book.id }}">{% if book.cover_image_url %}<img src="{{ book.cover_image_url }}" alt="{{ book.title }}">{% else %}<span>AN<br>BOOKSTORE</span>{% endif %}</a>
-      <div class="p-3"><div class="small text-muted">{{ book.category.name }}</div><h2 class="h6"><a class="text-dark text-decoration-none" href="/books/{{ book.id }}">{{ book.title }}</a></h2><div class="fw-bold text-primary">{{ book.list_price }} VND</div></div>
+      <div class="p-3"><div class="small text-muted">{{ book.category.name }}</div><h2 class="h6"><a class="text-dark text-decoration-none" href="/books/{{ book.id }}">{{ book.title }}</a></h2><div class="fw-bold text-primary">{{ book.list_price|grouped }} VND</div></div>
     </article>
   </div>
 {% empty %}<div class="empty-state">No books match your filters.</div>{% endfor %}
 </div>
-{% if books.paginator.num_pages > 1 %}
-<nav class="mt-4"><ul class="pagination justify-content-center">
-{% for number in books.paginator.page_range %}<li class="page-item {% if books.number == number %}active{% endif %}"><a class="page-link" href="?page={{ number|add:'-1' }}&size={{ pageSize }}">{{ number }}</a></li>{% endfor %}
-</ul></nav>{% endif %}
-<script>
-  document.getElementById("image-book-search").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const status = document.getElementById("image-search-status");
-    const results = document.getElementById("image-search-results");
-    const button = form.querySelector("button[type=submit]");
-    status.textContent = "Reading cover text...";
-    results.replaceChildren();
-    button.disabled = true;
-    try {
-      const response = await fetch("{% url 'image_book_search' %}", {
-        method: "POST",
-        headers: {"X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value},
-        body: new FormData(form)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not search this image.");
-      status.textContent = data.title_estimate
-        ? `Detected title: ${data.title_estimate}`
-        : "No title was detected on this cover.";
-      for (const match of data.matches) {
-        const item = document.createElement("li");
-        item.className = "list-group-item d-flex justify-content-between align-items-center";
-        const link = document.createElement("a");
-        link.href = match.url;
-        link.textContent = match.title;
-        const score = document.createElement("span");
-        score.className = "badge text-bg-secondary";
-        score.textContent = `${match.score}% match`;
-        item.append(link, score);
-        results.append(item);
-      }
-      if (data.title_estimate && data.matches.length === 0) {
-        status.textContent += " No matching books are currently in the catalog.";
-      }
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-</script>
+{% include "fragments/pagination.html" with page=books %}
+<script src="/static/js/image-search.js"></script>
 {% endblock %}

@@ -1,35 +1,28 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Manage books', ~{::main})}">
-<main>
-  <header class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3">
-    <div><p class="eyebrow mb-1">MANAGEMENT</p><h1 class="h2 mb-0">Books</h1></div>
-    <a class="btn btn-primary" th:href="@{/manager/books/new}">Add book</a>
-  </header>
-  <form class="surface p-3 mb-3 d-flex gap-2" method="get" th:action="@{/manager/books}">
-    <input class="form-control" name="q" th:value="${q}" placeholder="Search by title, ISBN or author">
-    <button class="btn btn-outline-primary" type="submit">Search</button>
-  </form>
-  <div class="surface table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Book</th><th>Authors</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-      <tr th:each="item : ${books.content}">
-        <td><div class="d-flex align-items-center gap-2"><img class="mini-cover" th:if="${item.coverImageUrl}" th:src="${item.coverImageUrl}" alt="">
-          <span><span class="fw-semibold d-block" th:text="${item.title}"></span><small class="text-muted" th:text="${item.isbn}"></small></span></div></td>
-        <td th:text="${item.authorNames}"></td><td th:text="${item.categoryName}"></td>
-        <td th:text="${#numbers.formatDecimal(item.listPrice,0,'COMMA',0,'POINT')} + ' VND'"></td>
-        <td th:text="${item.availableStock}"></td>
-        <td><span class="status-pill" th:text="${item.active ? 'Active' : 'Inactive'}"></span></td>
-        <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/books/{id}/edit(id=${item.id})}">Edit</a>
-          <form class="d-inline" th:if="${item.active}" th:action="@{/manager/books/{id}/delete(id=${item.id})}" method="post" data-confirm="Deactivate this book?">
-            <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
-          </form></td>
-      </tr>
-      <tr th:if="${books.empty}"><td colspan="7" class="text-center text-muted py-4">No books yet.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div th:replace="~{fragments/layout :: pagination(${books}, '/manager/books')}"></div>
-</main>
-</html>
+{% extends "base.html" %}
+{% load bookstore %}
+{% block title %}Manage books{% endblock %}
+{% block content %}
+<header class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3">
+  <div><p class="eyebrow mb-1">MANAGEMENT</p><h1 class="h2 mb-0">Books</h1></div>
+  <a class="btn btn-primary" href="/manager/books/new">Add book</a>
+</header>
+<form class="surface p-3 mb-3 d-flex gap-2" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search by title, ISBN or author" aria-label="Search books">
+  <button class="btn btn-outline-primary" type="submit">Search</button>
+</form>
+<div class="surface table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Book</th><th>Authors</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for book in books %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{% if book.cover_image_url %}<img class="mini-cover" src="{{ book.cover_image_url }}" alt="">{% endif %}
+      <span><span class="fw-semibold d-block">{{ book.title }}</span><small class="text-muted">{{ book.isbn|default:"" }}</small></span></div></td>
+    <td>{% for link in book.bookauthor_set.all|dictsort:"author_order" %}{{ link.author }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{{ book.category.name }}</td><td>{{ book.list_price|grouped }} VND</td>
+    <td>{{ book.bookinventory.available_quantity|default:0 }}</td>
+    <td><span class="status-pill">{{ book.is_active|yesno:"Active,Inactive" }}</span></td>
+    <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'manager_book_edit' book.pk %}">Edit</a>
+      {% if book.is_active %}<form class="d-inline" action="{% url 'manager_book_delete' book.pk %}" method="post" data-confirm="Deactivate this book?">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No books found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "fragments/pagination.html" with page=books %}
+{% endblock %}

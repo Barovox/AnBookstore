@@ -1,32 +1,30 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Manage publishers', ~{::main})}">
-<main>
-  <header class="page-heading"><p class="eyebrow mb-1">CATALOG MANAGEMENT</p><h1 class="h2">Publishers</h1></header>
-  <div class="row g-4">
-    <div class="col-lg-7"><div class="surface table-responsive"><table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead><tbody>
-      <tr th:each="publisher : ${publishers}"><td th:text="${publisher.name}"></td><td th:text="${publisher.email}"></td>
-        <td th:text="${publisher.phone}"></td><td class="text-nowrap">
-          <a class="btn btn-sm btn-outline-primary" th:href="@{/manager/publishers/{id}/edit(id=${publisher.id})}">Edit</a>
-          <form class="d-inline" th:action="@{/manager/publishers/{id}/delete(id=${publisher.id})}" method="post" data-confirm="Delete this publisher?">
-            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
-      <tr th:if="${#lists.isEmpty(publishers)}"><td colspan="4" class="text-center text-muted py-4">No publishers yet.</td></tr>
-      </tbody></table></div></div>
-    <div class="col-lg-5"><div class="surface p-3 p-md-4">
-      <h2 class="h5" th:text="${editingId == null ? 'Add publisher' : 'Edit publisher'}"></h2>
-      <form th:object="${form}" th:action="${editingId == null} ? @{/manager/publishers} : @{/manager/publishers/{id}(id=${editingId})}" method="post">
-        <label class="form-label" for="name">Name *</label><input class="form-control mb-3" id="name" th:field="*{name}" required maxlength="150">
-        <label class="form-label" for="email">Email</label><input class="form-control mb-3" id="email" type="email" th:field="*{email}" maxlength="254">
-        <label class="form-label" for="phone">Phone</label><input class="form-control mb-3" id="phone" th:field="*{phone}" maxlength="30">
-        <label class="form-label" for="website">Website</label><input class="form-control mb-3" id="website" type="url" th:field="*{website}" maxlength="255">
-        <label class="form-label" for="addressLine">Address</label><input class="form-control mb-3" id="addressLine" th:field="*{addressLine}" maxlength="255">
-        <div class="row g-3"><div class="col-6"><label class="form-label" for="city">City</label><input class="form-control" id="city" th:field="*{city}" maxlength="100"></div>
-          <div class="col-6"><label class="form-label" for="country">Country</label><input class="form-control" id="country" th:field="*{country}" maxlength="100"></div></div>
-        <button class="btn btn-primary mt-3" type="submit" th:text="${editingId == null ? 'Add' : 'Save changes'}"></button>
-        <a class="btn btn-outline-secondary mt-3" th:if="${editingId != null}" th:href="@{/manager/publishers}">Cancel</a>
-      </form>
-    </div></div>
-  </div>
-</main>
-</html>
+{% extends "base.html" %}
+{% block title %}Manage publishers{% endblock %}
+{% block content %}
+{% include "fragments/reference-head.html" %}
+<div class="row g-4">
+  <div class="col-lg-7"><div class="surface table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead>
+    <tbody>{% for item in items %}<tr>
+      <td>{{ item.name }}</td><td>{{ item.email|default:"" }}</td><td>{{ item.phone|default:"" }}</td>
+      {% include "fragments/reference-actions.html" %}
+    </tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No publishers yet.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+  <div class="col-lg-5"><div class="surface p-3 p-md-4">
+    <h2 class="h5">{% if editing %}Edit publisher{% else %}Add publisher{% endif %}</h2>
+    <form method="post">{% csrf_token %}
+      <div class="row g-3">
+        {% include "fragments/field.html" with field=form.name col="col-12" %}
+        {% include "fragments/field.html" with field=form.email col="col-12" %}
+        {% include "fragments/field.html" with field=form.phone col="col-12" %}
+        {% include "fragments/field.html" with field=form.website col="col-12" %}
+        {% include "fragments/field.html" with field=form.addressLine col="col-12" %}
+        {% include "fragments/field.html" with field=form.city col="col-6" %}
+        {% include "fragments/field.html" with field=form.country col="col-6" %}
+      </div>
+      <button class="btn btn-primary mt-3" type="submit">{% if editing %}Save changes{% else %}Add{% endif %}</button>
+      {% if editing %}<a class="btn btn-outline-secondary mt-3" href="/manager/publishers">Cancel</a>{% endif %}
+    </form>
+  </div></div>
+</div>
+{% endblock %}

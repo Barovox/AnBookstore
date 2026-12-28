@@ -1,0 +1,5 @@
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="/">Home</a></li>
+  {% if parent %}<li class="breadcrumb-item">{% if parent_url %}<a href="{{ parent_url }}">{{ parent }}</a>{% else %}{{ parent }}{% endif %}</li>{% endif %}
+  <li class="breadcrumb-item active" aria-current="page">{{ current }}</li>
+</ol></nav>

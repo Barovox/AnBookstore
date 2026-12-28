@@ -22,6 +22,7 @@ Thumbs.db
 backend/db.sqlite3
 backend/staticfiles/
 backend/uploads/
+backend/ocr_models/
 backend/__pycache__/
 backend/**/__pycache__/
 backend/**/*.pyc

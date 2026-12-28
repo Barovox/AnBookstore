@@ -1,6 +1,24 @@
+# Web
 Django==4.2.27
+djangorestframework==3.15.2
 psycopg2-binary==2.9.11
 bcrypt==4.3.0
 openpyxl==3.1.5
-requests==2.32.4
+gunicorn==23.0.0
+whitenoise==6.7.0
+rapidfuzz==3.13.0
 
+# OCR (versions measured with FA-YOLOCR). For a CPU-only server install torch first
+# from https://download.pytorch.org/whl/cpu, as the Dockerfile does.
+numpy>=1.26.4,<2
+Pillow>=10,<12
+PyYAML
+paddlepaddle==3.3.1
+paddleocr==3.4.1
+paddlex==3.4.3
+easyocr==1.7.2
+vietocr==0.3.13
+# VietOCR's gdown imports pkg_resources, which newer setuptools removed.
+setuptools==70.3.0
+# Only for OCR_DETECTOR=yolo:
+# ultralytics==8.4.254

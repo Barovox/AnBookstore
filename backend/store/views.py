@@ -1,30 +1,36 @@
-import json
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db import models as django_models
-from django.db.models import Avg, Count, Q, Sum
-from django.http import HttpResponse, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.views.decorators.http import require_POST
-from openpyxl import Workbook
 
 from .auth import check_password, hash_password, role_required
+from .catalog import BookSearchForm, search_books
+from .forms import RegisterForm
 from .models import (
     AuditLog, Author, Book, BookAuthor, BookInventory, CartItem, Category,
     Customer, Employee, LoginLock, OrderDetail, Publisher, Review, SalesOrder,
     WishlistItem, ViewHistory,
 )
-from .ocr import OCRServiceError, rank_book_matches, recognize_cover
+from .orders import cancel_order
 
 
 def get_current_customer(request):
     if request.session.get("account_type") != "CUSTOMER":
         return None
     return Customer.objects.filter(pk=request.session.get("account_id"), is_active=True).first()
+
+
+def paginate(request, items, size):
+    """The page named by ?page= (from 0); a missing or bad number gives the nearest valid page."""
+    try:
+        number = max(int(request.GET.get("page", 0)), 0)
+    except ValueError:
+        number = 0
+    return Paginator(items, size).get_page(number + 1)
 
 
 def stock_for(book):
@@ -104,84 +110,32 @@ def logout_view(request):
 
 
 def register_view(request):
-    if request.method == "POST":
-        first_name = request.POST.get("first_name", "").strip()
-        last_name = request.POST.get("last_name", "").strip()
-        email = request.POST.get("email", "").strip().lower()
-        phone = request.POST.get("phone", "").strip() or None
-        password = request.POST.get("password", "")
-        confirm = request.POST.get("confirm_password", "")
-        errors = {}
-        if not first_name or not last_name:
-            errors["name"] = "First name and last name are required"
-        if Customer.objects.filter(email__iexact=email).exists() or Employee.objects.filter(email__iexact=email).exists():
-            errors["email"] = "This email is already registered"
-        if phone and Customer.objects.filter(phone=phone).exists():
-            errors["phone"] = "This phone number is already registered"
-        if len(password) < 8 or password != confirm:
-            errors["password"] = "Password must be at least 8 characters and passwords must match"
-        if errors:
-            return render(request, "auth/register.html", {"errors": errors})
-        Customer.objects.create(first_name=first_name, last_name=last_name, email=email,
-                                phone=phone, password_hash=hash_password(password), is_active=True)
+    form = RegisterForm(request.POST or None)
+    if form.is_valid():
+        data = form.cleaned_data
+        Customer.objects.create(
+            last_name=data["lastName"], first_name=data["firstName"], email=data["email"], phone=data["phone"],
+            date_of_birth=data["dateOfBirth"], password_hash=hash_password(data["password"]))
         add_flash(request, "Registration successful! Please log in.", "success")
         return redirect("/login")
-    return render(request, "auth/register.html")
+    return render(request, "auth/register.html", {"form": form})
 
 
 def catalog_list(request):
-    books = Book.objects.filter(is_active=True).select_related("category", "publisher")
-    q = request.GET.get("q", "").strip()
-    if q:
-        books = books.filter(Q(title__icontains=q) | Q(isbn__icontains=q) |
-                             Q(bookauthor__author__first_name__icontains=q) |
-                             Q(bookauthor__author__last_name__icontains=q)).distinct()
-    category_id = request.GET.get("categoryId")
-    author_id = request.GET.get("authorId")
-    publisher_id = request.GET.get("publisherId")
-    if category_id:
-        books = books.filter(category_id=category_id)
-    if author_id:
-        books = books.filter(bookauthor__author_id=author_id)
-    if publisher_id:
-        books = books.filter(publisher_id=publisher_id)
-    in_stock = request.GET.get("inStock")
-    if in_stock == "true":
-        books = books.filter(bookinventory__quantity_on_hand__gt=0)
-    elif in_stock == "false":
-        books = books.filter(Q(bookinventory__isnull=True) | Q(bookinventory__quantity_on_hand=0))
-    min_price = request.GET.get("minPrice")
-    max_price = request.GET.get("maxPrice")
-    if min_price:
-        books = books.filter(list_price__gte=min_price)
-    if max_price:
-        books = books.filter(list_price__lte=max_price)
-    sort = request.GET.get("sort", "title")
-    sort_map = {
-        "title": "title", "title_desc": "-title", "price_asc": "list_price",
-        "price_desc": "-list_price", "newest": "-created_at",
-        "publication_date": "-publication_date",
-    }
-    if sort not in sort_map:
-        return render(request, "error.html", {"error": "Invalid sort option"}, status=400)
-    size = int(request.GET.get("size", 10))
-    if size not in (10, 20, 50, 100):
-        return render(request, "error.html", {"error": "Rows per page must be 10, 20, 50 or 100"}, status=400)
-    page_number = int(request.GET.get("page", 0)) + 1
-    paginator = Paginator(books.order_by(sort_map[sort]).distinct(), size)
-    page = paginator.get_page(page_number)
+    form = BookSearchForm(request.GET)
+    if not form.is_valid():
+        return render(request, "error.html", {"error": form.first_error()}, status=400)
+    filters = form.cleaned_data
+    page = Paginator(search_books(filters), filters["size"]).get_page((filters["page"] or 0) + 1)
     return render(request, "catalog/list.html", {
         "books": page,
         "categories": Category.objects.all(),
         "authors": Author.objects.all(),
         "publishers": Publisher.objects.all(),
-        "pageSize": size,
-        "sort": sort,
-        "search": {
-            "q": q, "categoryId": category_id, "authorId": author_id,
-            "publisherId": publisher_id, "inStock": in_stock,
-            "minPrice": min_price, "maxPrice": max_price,
-        },
+        "pageSize": filters["size"],
+        "sort": filters["sort"] or "title",
+        "search": {name: request.GET.get(name, "") for name in (
+            "q", "categoryId", "authorId", "publisherId", "inStock", "minPrice", "maxPrice")},
     })
 
 
@@ -203,36 +157,6 @@ def catalog_detail(request, book_id):
         "reviews": reviews,
         "canReview": bool(delivered and not already),
         "alreadyReviewed": bool(already),
-    })
-
-
-@require_POST
-def image_book_search(request):
-    uploads = request.FILES.getlist("image")
-    if len(uploads) != 1 or not uploads[0].name:
-        return JsonResponse({"error": "Upload exactly one file in the 'image' field."}, status=400)
-    upload = uploads[0]
-    if upload.size > 9 * 1024 * 1024:
-        return JsonResponse({"error": "Image must not exceed 9 MiB."}, status=413)
-
-    try:
-        ocr_result = recognize_cover(upload)
-    except OCRServiceError as error:
-        status = error.status_code if error.status_code in (400, 413, 415, 504) else 502
-        return JsonResponse({"error": error.message}, status=status)
-
-    title = ocr_result["title_estimate"].strip()
-    if not title:
-        title = ocr_result.get("text", "").strip()
-    books = Book.objects.filter(is_active=True).values(
-        "id", "title", "subtitle", "isbn", "cover_image_url"
-    )
-    matches = rank_book_matches(title, books)
-    for match in matches:
-        match["url"] = reverse("book_detail", args=(match["id"],))
-    return JsonResponse({
-        "title_estimate": ocr_result["title_estimate"],
-        "matches": matches,
     })
 
 
@@ -417,8 +341,7 @@ def checkout_submit(request):
 @role_required("CUSTOMER")
 def my_orders(request):
     customer = get_current_customer(request)
-    orders = SalesOrder.objects.filter(customer=customer).order_by("-order_date")
-    page = Paginator(orders, 10).get_page(request.GET.get("page", 1))
+    page = paginate(request, SalesOrder.objects.filter(customer=customer).order_by("-order_date"), 10)
     return render(request, "order/list.html", {"orders": page})
 
 
@@ -435,16 +358,11 @@ def my_order_detail(request, order_id):
 @transaction.atomic
 def cancel_my_order(request, order_id):
     customer = get_current_customer(request)
-    order = SalesOrder.objects.select_for_update().get(pk=order_id, customer=customer)
+    order = get_object_or_404(SalesOrder.objects.select_for_update(), pk=order_id, customer=customer)
     if order.order_status != "Pending":
         add_flash(request, "Only pending orders can be cancelled", "error")
         return redirect(f"/my/orders/{order.pk}")
-    for detail in OrderDetail.objects.filter(order=order).select_for_update():
-        inventory = BookInventory.objects.select_for_update().get(book=detail.book)
-        inventory.quantity_on_hand += detail.quantity
-        inventory.save(update_fields=["quantity_on_hand", "updated_at"])
-    order.order_status = "Cancelled"
-    order.save(update_fields=["order_status"])
+    cancel_order(order)
     AuditLog.objects.create(customer=customer, action="STATUS", entity_name="Order", entity_id=order.pk)
     add_flash(request, "Order cancelled and stock restored.")
     return redirect(f"/my/orders/{order.pk}")
@@ -454,53 +372,8 @@ def cancel_my_order(request, order_id):
 def purchased_books(request):
     customer = get_current_customer(request)
     books = Book.objects.filter(orderdetail__order__customer=customer,
-                                orderdetail__order__order_status="Delivered").distinct()
+                                orderdetail__order__order_status="Delivered").select_related("category").distinct().order_by("title")
     return render(request, "order/purchased.html", {"books": books})
-
-
-@role_required("CUSTOMER")
-def profile_view(request):
-    customer = get_current_customer(request)
-    return render(request, "profile/index.html", {"account": customer})
-
-
-@role_required("CUSTOMER")
-@require_POST
-def profile_update(request):
-    customer = get_current_customer(request)
-    customer.first_name = request.POST.get("firstName", "").strip()
-    customer.last_name = request.POST.get("lastName", "").strip()
-    customer.phone = request.POST.get("phone", "").strip() or None
-    customer.save(update_fields=["first_name", "last_name", "phone", "updated_at"])
-    request.session["full_name"] = customer.full_name
-    AuditLog.objects.create(customer=customer, action="UPDATE", entity_name="Customer", entity_id=customer.pk)
-    add_flash(request, "Profile updated.")
-    return redirect("/profile")
-
-
-@role_required("CUSTOMER")
-def password_view(request):
-    return render(request, "profile/password.html")
-
-
-@role_required("CUSTOMER")
-@require_POST
-def password_update(request):
-    customer = get_current_customer(request)
-    current = request.POST.get("currentPassword", "")
-    new_password = request.POST.get("newPassword", "")
-    confirm = request.POST.get("confirmPassword", "")
-    if not check_password(current, customer.password_hash):
-        add_flash(request, "Current password is incorrect", "error")
-        return redirect("/profile/password")
-    if len(new_password) < 8 or new_password != confirm:
-        add_flash(request, "New password must be at least 8 characters and passwords must match", "error")
-        return redirect("/profile/password")
-    customer.password_hash = hash_password(new_password)
-    customer.save(update_fields=["password_hash", "updated_at"])
-    AuditLog.objects.create(customer=customer, action="UPDATE", entity_name="Customer", entity_id=customer.pk)
-    add_flash(request, "Password changed.")
-    return redirect("/profile")
 
 
 @role_required("CUSTOMER")
@@ -564,244 +437,6 @@ def review_delete(request, review_id):
     return redirect("/my/reviews")
 
 
-@role_required("MANAGER", "ADMIN")
-def manager_orders(request):
-    orders = SalesOrder.objects.all().select_related("customer").order_by("-order_date")
-    status = request.GET.get("status")
-    if status:
-        orders = orders.filter(order_status=status)
-    customer_query = request.GET.get("customer")
-    if customer_query:
-        orders = orders.filter(Q(customer__email__icontains=customer_query) |
-                               Q(customer__first_name__icontains=customer_query) |
-                               Q(customer__last_name__icontains=customer_query))
-    page = Paginator(orders, 20).get_page(request.GET.get("page", 1))
-    return render(request, "manager/orders.html", {
-        "orders": page, "statuses": [choice[0] for choice in SalesOrder.STATUS_CHOICES],
-        "status": status,
-    })
-
-
-@role_required("MANAGER", "ADMIN")
-def manager_order_detail(request, order_id):
-    order = get_object_or_404(SalesOrder, pk=order_id)
-    details = OrderDetail.objects.filter(order=order).select_related("book")
-    return render(request, "manager/order-detail.html", {
-        "order": order, "details": details,
-        "statuses": [choice[0] for choice in SalesOrder.STATUS_CHOICES],
-    })
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-@transaction.atomic
-def manager_order_status(request, order_id):
-    order = SalesOrder.objects.select_for_update().get(pk=order_id)
-    next_status = request.POST.get("status")
-    current = order.order_status
-    allowed = {
-        "Pending": ("Confirmed", "Cancelled"),
-        "Confirmed": ("Processing", "Cancelled"),
-        "Processing": ("Shipped", "Cancelled"),
-        "Shipped": ("Delivered", "Returned"),
-    }
-    if next_status not in allowed.get(current, ()) and next_status != current:
-        add_flash(request, f"Cannot change status from {current}", "error")
-        return redirect(f"/manager/orders/{order.pk}")
-    if next_status == "Cancelled" and current != "Cancelled":
-        for detail in OrderDetail.objects.filter(order=order):
-            inventory = BookInventory.objects.select_for_update().get(book=detail.book)
-            inventory.quantity_on_hand += detail.quantity
-            inventory.save(update_fields=["quantity_on_hand", "updated_at"])
-    order.order_status = next_status
-    if next_status == "Delivered":
-        from django.utils import timezone
-        order.completed_at = timezone.now()
-    order.save(update_fields=["order_status", "completed_at"])
-    add_flash(request, "Order status updated.")
-    return redirect(f"/manager/orders/{order.pk}")
-
-
-@role_required("MANAGER", "ADMIN")
-def manager_books(request):
-    books = Book.objects.all().select_related("category", "publisher").order_by("title")
-    page = Paginator(books, 20).get_page(request.GET.get("page", 1))
-    return render(request, "manager/books.html", {"books": page})
-
-
-@role_required("MANAGER", "ADMIN")
-def manager_book_form(request, book_id=None):
-    book = get_object_or_404(Book, pk=book_id) if book_id else None
-    if request.method == "POST":
-        isbn = request.POST.get("isbn", "").strip() or None
-        if isbn and Book.objects.filter(isbn__iexact=isbn).exclude(pk=book_id).exists():
-            add_flash(request, "ISBN is already used by another book", "error")
-        else:
-            fields = {
-                "title": request.POST.get("title", "").strip(),
-                "isbn": isbn,
-                "subtitle": request.POST.get("subtitle", "").strip() or None,
-                "description": request.POST.get("description", "").strip() or None,
-                "category_id": request.POST.get("categoryId"),
-                "publisher_id": request.POST.get("publisherId"),
-                "publication_date": request.POST.get("publicationDate") or None,
-                "edition": request.POST.get("edition", "").strip() or None,
-                "language": request.POST.get("language", "Vietnamese").strip(),
-                "page_count": request.POST.get("pageCount") or None,
-                "format": request.POST.get("format", "").strip() or None,
-                "list_price": request.POST.get("listPrice", "0"),
-                "weight_grams": request.POST.get("weightGrams") or None,
-                "is_active": True,
-            }
-            if book:
-                for key, value in fields.items():
-                    setattr(book, key, value)
-                book.save()
-            else:
-                book = Book.objects.create(**fields)
-            quantity = int(request.POST.get("quantityOnHand", 0))
-            inventory = BookInventory.objects.filter(book=book).first()
-            if inventory:
-                inventory.quantity_on_hand = quantity
-                inventory.save(update_fields=["quantity_on_hand", "updated_at"])
-            else:
-                BookInventory.objects.create(book=book, quantity_on_hand=quantity)
-            cover = request.FILES.get("coverImage")
-            if cover:
-                from django.conf import settings
-                import os
-                os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
-                safe_name = cover.name.replace("/", "_").replace("\\", "_")
-                path = settings.MEDIA_ROOT / safe_name
-                with open(path, "wb+") as destination:
-                    for chunk in cover.chunks():
-                        destination.write(chunk)
-                book.cover_image_url = f"/uploads/{safe_name}"
-                book.save(update_fields=["cover_image_url"])
-            BookAuthor.objects.filter(book=book).delete()
-            for index, author_id in enumerate(request.POST.getlist("authorIds"), 1):
-                if Author.objects.filter(pk=author_id).exists():
-                    BookAuthor.objects.create(book=book, author_id=author_id, author_order=index)
-            add_flash(request, "Book saved.")
-            return redirect("/manager/books")
-    selected_authors = BookAuthor.objects.filter(book=book).values_list("author_id", flat=True) if book else []
-    return render(request, "manager/book-form.html", {
-        "book": book, "categories": Category.objects.all(), "publishers": Publisher.objects.all(),
-        "authors": Author.objects.all(), "selectedAuthors": list(selected_authors),
-    })
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_book_delete(request, book_id):
-    book = get_object_or_404(Book, pk=book_id)
-    book.is_active = False
-    book.save(update_fields=["is_active", "updated_at"])
-    add_flash(request, "Book deactivated.")
-    return redirect("/manager/books")
-
-
-@role_required("MANAGER", "ADMIN")
-def manager_categories(request):
-    return render(request, "manager/categories.html", {"items": Category.objects.all()})
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_category_save(request, category_id=None):
-    name = request.POST.get("name", "").strip()
-    description = request.POST.get("description", "").strip()
-    if not name:
-        add_flash(request, "Category name is required", "error")
-        return redirect("/manager/categories")
-    if category_id:
-        category = get_object_or_404(Category, pk=category_id)
-        category.name = name
-        category.description = description
-        category.save(update_fields=["name", "description"])
-    else:
-        Category.objects.create(name=name, description=description)
-    add_flash(request, "Category saved.")
-    return redirect("/manager/categories")
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_category_delete(request, category_id):
-    Category.objects.filter(pk=category_id).delete()
-    add_flash(request, "Category deleted.")
-    return redirect("/manager/categories")
-
-
-@role_required("MANAGER", "ADMIN")
-def manager_authors(request):
-    return render(request, "manager/authors.html", {"items": Author.objects.all()})
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_author_save(request, author_id=None):
-    values = {
-        "first_name": request.POST.get("firstName", "").strip(),
-        "last_name": request.POST.get("lastName", "").strip(),
-        "biography": request.POST.get("biography", "").strip() or None,
-        "country": request.POST.get("country", "").strip() or None,
-    }
-    if author_id:
-        author = get_object_or_404(Author, pk=author_id)
-        for key, value in values.items():
-            setattr(author, key, value)
-        author.save()
-    else:
-        Author.objects.create(**values)
-    add_flash(request, "Author saved.")
-    return redirect("/manager/authors")
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_author_delete(request, author_id):
-    Author.objects.filter(pk=author_id).delete()
-    add_flash(request, "Author deleted.")
-    return redirect("/manager/authors")
-
-
-@role_required("MANAGER", "ADMIN")
-def manager_publishers(request):
-    return render(request, "manager/publishers.html", {"items": Publisher.objects.all()})
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_publisher_save(request, publisher_id=None):
-    values = {
-        "name": request.POST.get("name", "").strip(),
-        "email": request.POST.get("email", "").strip() or None,
-        "phone": request.POST.get("phone", "").strip() or None,
-        "website": request.POST.get("website", "").strip() or None,
-        "address_line": request.POST.get("addressLine", "").strip() or None,
-        "city": request.POST.get("city", "").strip() or None,
-        "country": request.POST.get("country", "").strip() or None,
-    }
-    if publisher_id:
-        publisher = get_object_or_404(Publisher, pk=publisher_id)
-        for key, value in values.items():
-            setattr(publisher, key, value)
-        publisher.save()
-    else:
-        Publisher.objects.create(**values)
-    add_flash(request, "Publisher saved.")
-    return redirect("/manager/publishers")
-
-
-@role_required("MANAGER", "ADMIN")
-@require_POST
-def manager_publisher_delete(request, publisher_id):
-    Publisher.objects.filter(pk=publisher_id).delete()
-    add_flash(request, "Publisher deleted.")
-    return redirect("/manager/publishers")
-
-
 def recommendations_api(request):
     customer = get_current_customer(request)
     books = Book.objects.filter(is_active=True).order_by("-created_at")[:8]
@@ -822,88 +457,14 @@ def recommendations_api(request):
     return JsonResponse(data, safe=False)
 
 
-@role_required("ADMIN")
-def admin_users(request):
-    customers = list(Customer.objects.all().order_by("email"))
-    employees = list(Employee.objects.all().order_by("email"))
-    lock_emails = dict(LoginLock.objects.values_list("email", "locked_until"))
-    users = [{"account_type": "CUSTOMER", "account_id": item.pk, "email": item.email,
-              "full_name": item.full_name, "role": "CUSTOMER", "is_active": item.is_active,
-              "locked_until": lock_emails.get(item.email)} for item in customers]
-    users += [{"account_type": "EMPLOYEE", "account_id": item.pk, "email": item.email,
-               "full_name": item.full_name, "role": item.role, "is_active": item.is_active,
-               "locked_until": lock_emails.get(item.email)} for item in employees]
-    return render(request, "admin/users/list.html", {"users": users})
+def forbidden(request, exception=None):
+    return render(request, "error/403.html", status=403)
 
 
-@role_required("ADMIN")
-@require_POST
-def admin_user_lock(request, account_type, account_id):
-    model = Customer if account_type == "C" else Employee
-    account = get_object_or_404(model, pk=account_id)
-    account.is_active = False
-    account.save(update_fields=["is_active", "updated_at"])
-    AuditLog.objects.create(employee=Employee.objects.filter(pk=request.session["account_id"]).first(),
-                            action="STATUS", entity_name="Account", entity_id=account.pk)
-    add_flash(request, "Account locked.")
-    return redirect("/admin/users")
+def not_found(request, exception=None):
+    return render(request, "error/404.html", status=404)
 
 
-@role_required("ADMIN")
-@require_POST
-def admin_employee_role(request, employee_id):
-    employee = get_object_or_404(Employee, pk=employee_id)
-    role = request.POST.get("role")
-    if role not in ("MANAGER", "ADMIN"):
-        add_flash(request, "Invalid role", "error")
-        return redirect("/admin/users")
-    employee.role = role
-    employee.save(update_fields=["role", "updated_at"])
-    add_flash(request, "Employee role changed.")
-    return redirect("/admin/users")
-
-
-@role_required("ADMIN")
-def admin_audit(request):
-    logs = AuditLog.objects.all().select_related("employee", "customer").order_by("-created_at")
-    page = Paginator(logs, 50).get_page(request.GET.get("page", 1))
-    return render(request, "admin/audit.html", {"logs": page})
-
-
-@role_required("ADMIN")
-def admin_reports(request):
-    from django.utils import timezone
-    from datetime import datetime
-    rows = (OrderDetail.objects.filter(order__order_status__in=("Delivered", "Processing", "Shipped", "Confirmed"))
-            .values("book__category__name")
-            .annotate(units=Sum("quantity"), revenue=Sum(django_models.F("quantity") * django_models.F("unit_price")))
-            .order_by("-units"))
-    categories = Category.objects.all()
-    total_units = sum(row["units"] or 0 for row in rows)
-    total_revenue = sum(row["revenue"] or Decimal("0") for row in rows)
-    low_stock = BookInventory.objects.filter(quantity_on_hand__lte=django_models.F("reorder_level")).select_related("book")
-    return render(request, "admin/reports.html", {
-        "categories": categories, "rows": rows, "bestSelling": list(rows[:5]),
-        "slowSelling": list(reversed(list(rows))[:5]),
-        "totalUnits": total_units, "totalRevenue": total_revenue,
-        "lowStockBooks": low_stock, "from": request.GET.get("from", timezone.now().date().replace(day=1)),
-        "to": request.GET.get("to", timezone.now().date()),
-    })
-
-
-@role_required("ADMIN")
-def admin_reports_export(request):
-    rows = (OrderDetail.objects.filter(order__order_status__in=("Delivered", "Processing", "Shipped", "Confirmed"))
-            .values("book__category__name")
-            .annotate(units=Sum("quantity"), revenue=Sum(django_models.F("quantity") * django_models.F("unit_price")))
-            .order_by("-units"))
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = "Sales by category"
-    sheet.append(["Category", "Units sold", "Revenue (VND)"])
-    for row in rows:
-        sheet.append([row["book__category__name"], row["units"], float(row["revenue"] or 0)])
-    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    response["Content-Disposition"] = 'attachment; filename="sales-report.xlsx"'
-    workbook.save(response)
-    return response
+def server_error(request):
+    # Without the request: reading the session could fail again if the database is down.
+    return render(None, "error/500.html", status=500)

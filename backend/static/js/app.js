@@ -2,7 +2,7 @@
   'use strict';
   document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
+    if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
     if (form.dataset.confirm && !form.dataset.confirmed) {
       event.preventDefault();
       const message = document.getElementById('confirmModalMessage');

@@ -1,40 +1,30 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout(${bookId == null ? 'Add book' : 'Edit book'}, ~{::main})}">
-<main>
-  <header class="page-heading"><p class="eyebrow mb-1">MANAGEMENT</p>
-    <h1 class="h2" th:text="${bookId == null ? 'Add a new book' : 'Update book'}"></h1></header>
-  <div class="surface p-3 p-md-4">
-    <form th:object="${form}" th:action="${bookId == null} ? @{/manager/books} : @{/manager/books/{id}(id=${bookId})}"
-          method="post" enctype="multipart/form-data">
-      <div class="alert alert-danger" th:if="${#fields.hasErrors('*')}">
-        Please check the required fields and the values you entered.
-      </div>
-      <div class="row g-3">
-        <div class="col-md-8"><label class="form-label" for="title">Title *</label><input class="form-control" id="title" th:field="*{title}" required maxlength="255"></div>
-        <div class="col-md-4"><label class="form-label" for="isbn">ISBN</label><input class="form-control" id="isbn" th:field="*{isbn}" maxlength="17">
-          <small class="text-danger" th:errors="*{isbn}"></small></div>
-        <div class="col-md-6"><label class="form-label" for="subtitle">Subtitle</label><input class="form-control" id="subtitle" th:field="*{subtitle}" maxlength="255"></div>
-        <div class="col-md-3"><label class="form-label" for="categoryId">Category *</label><select class="form-select" id="categoryId" th:field="*{categoryId}" required>
-          <option value="">Select a category</option><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option></select></div>
-        <div class="col-md-3"><label class="form-label" for="publisherId">Publisher *</label><select class="form-select" id="publisherId" th:field="*{publisherId}" required>
-          <option value="">Select a publisher</option><option th:each="publisher : ${publishers}" th:value="${publisher.id}" th:text="${publisher.name}"></option></select></div>
-        <div class="col-md-6"><label class="form-label" for="authorIds">Authors *</label><select class="form-select" id="authorIds" th:field="*{authorIds}" multiple size="4" required>
-          <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.fullName}"></option></select><small class="text-muted">You can select more than one author.</small></div>
-        <div class="col-md-3"><label class="form-label" for="publicationDate">Publication date</label><input class="form-control" id="publicationDate" type="date" th:field="*{publicationDate}"></div>
-        <div class="col-md-3"><label class="form-label" for="edition">Edition</label><input class="form-control" id="edition" th:field="*{edition}" maxlength="50"></div>
-        <div class="col-md-3"><label class="form-label" for="listPrice">Price (VND) *</label><input class="form-control" id="listPrice" type="number" min="1" step="1000" th:field="*{listPrice}" required></div>
-        <div class="col-md-3"><label class="form-label" for="quantityOnHand">Stock quantity *</label><input class="form-control" id="quantityOnHand" type="number" min="0" th:field="*{quantityOnHand}" required></div>
-        <div class="col-md-2"><label class="form-label" for="language">Language *</label><input class="form-control" id="language" th:field="*{language}" required maxlength="50"></div>
-        <div class="col-md-2"><label class="form-label" for="pageCount">Pages</label><input class="form-control" id="pageCount" type="number" min="1" th:field="*{pageCount}"></div>
-        <div class="col-md-2"><label class="form-label" for="format">Format</label><input class="form-control" id="format" th:field="*{format}" maxlength="30"></div>
-        <div class="col-md-2"><label class="form-label" for="weightGrams">Weight (g)</label><input class="form-control" id="weightGrams" type="number" min="1" th:field="*{weightGrams}"></div>
-        <div class="col-md-4"><label class="form-label" for="coverImage">Cover image (JPEG/PNG, max 2 MB)</label><input class="form-control" id="coverImage" type="file" th:field="*{coverImage}" accept="image/jpeg,image/png">
-          <img class="mini-cover mt-2" th:if="${currentCover}" th:src="${currentCover}" alt="Current cover image"></div>
-        <div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" rows="5" th:field="*{description}"></textarea></div>
-      </div>
-      <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Save book</button><a class="btn btn-outline-secondary" th:href="@{/manager/books}">Cancel</a></div>
-    </form>
-  </div>
-</main>
-</html>
+{% extends "base.html" %}
+{% block title %}{% if book %}Edit book{% else %}Add book{% endif %}{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow mb-1">MANAGEMENT</p><h1 class="h2">{% if book %}Update book{% else %}Add a new book{% endif %}</h1></header>
+<div class="surface p-3 p-md-4">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">Please check the required fields and the values you entered.</div>{% endif %}
+    <div class="row g-3">
+      {% include "fragments/field.html" with field=form.title col="col-md-8" %}
+      {% include "fragments/field.html" with field=form.isbn col="col-md-4" %}
+      {% include "fragments/field.html" with field=form.subtitle col="col-md-6" %}
+      {% include "fragments/field.html" with field=form.categoryId col="col-md-3" %}
+      {% include "fragments/field.html" with field=form.publisherId col="col-md-3" %}
+      {% include "fragments/field.html" with field=form.authorIds col="col-md-6" %}
+      {% include "fragments/field.html" with field=form.publicationDate col="col-md-3" %}
+      {% include "fragments/field.html" with field=form.edition col="col-md-3" %}
+      {% include "fragments/field.html" with field=form.listPrice col="col-md-3" %}
+      {% include "fragments/field.html" with field=form.quantityOnHand col="col-md-3" %}
+      {% include "fragments/field.html" with field=form.language col="col-md-2" %}
+      {% include "fragments/field.html" with field=form.pageCount col="col-md-2" %}
+      {% include "fragments/field.html" with field=form.format col="col-md-2" %}
+      {% include "fragments/field.html" with field=form.weightGrams col="col-md-2" %}
+      {% include "fragments/field.html" with field=form.coverImage col="col-md-4" %}
+      {% if book.cover_image_url %}<div class="col-12"><img class="mini-cover" src="{{ book.cover_image_url }}" alt="Current cover image"></div>{% endif %}
+      {% include "fragments/field.html" with field=form.description col="col-12" %}
+    </div>
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Save book</button><a class="btn btn-outline-secondary" href="/manager/books">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

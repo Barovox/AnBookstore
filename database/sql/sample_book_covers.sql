@@ -1,6 +1,6 @@
 -- Adds cover images to the 50 sample books in a database that already has them
 -- (for example the Supabase database used by the deployed app).
--- The images are served by the app from backend/src/main/resources/static/images/covers/<isbn>.jpg.
+-- The images are served by the app from backend/static/images/covers/<isbn>.jpg.
 -- Only books without a cover are changed, so a cover uploaded by a manager is kept.
 -- Safe to run more than once.
 --   psql -h <host> -U <user> -d <database> -f database/sql/sample_book_covers.sql

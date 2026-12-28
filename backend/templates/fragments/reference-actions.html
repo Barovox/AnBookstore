@@ -1,0 +1,3 @@
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'manager_reference_edit' kind item.pk %}">Edit</a>
+  <form class="d-inline" action="{% url 'manager_reference_delete' kind item.pk %}" method="post" data-confirm="Delete {{ item }}?">{% csrf_token %}
+    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td>

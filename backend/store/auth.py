@@ -1,6 +1,7 @@
 from functools import wraps
 
 import bcrypt
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 
 
@@ -25,11 +26,10 @@ def role_required(*roles):
             if not role:
                 return redirect("/login")
             if role not in roles:
-                return redirect("/login")
+                raise PermissionDenied
             return view(request, *args, **kwargs)
         return wrapped
     return decorator
 
 
-def login_required(request):
-    return bool(request.session.get("account_id"))
+login_required = role_required("CUSTOMER", "MANAGER", "ADMIN")

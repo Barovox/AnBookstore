@@ -4,7 +4,7 @@
 -- the link after each book is its product page.
 -- Not in the feed, so left NULL: publication date. Descriptions are not copied (copyright).
 -- Cover images: small copies (max 420 px) of the covers on each product page, stored in
--- backend/src/main/resources/static/images/covers/<isbn>.jpg for this class project only;
+-- backend/static/images/covers/<isbn>.jpg for this class project only;
 -- the covers remain the property of NXB Kim Dong.
 -- Stock (20 copies, reorder level 5) is a demo value for this shop, not publisher data.
 --

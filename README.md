@@ -22,7 +22,7 @@ change so they cannot keep using stale permissions.
 | Person 3 | Cart, Order, Recommendations, Shared UI |
 
 ## 3. Tech stack
-Python 3.11 · Django 4.2 · Django sessions · Bootstrap 5 · PostgreSQL 16 · OpenPyXL · Chart.js 4
+Python 3.12 · Django 4.2 · Django REST framework · PaddleOCR, VietOCR, EasyOCR · Django sessions · Bootstrap 5 · PostgreSQL 16 · OpenPyXL · Chart.js 4
 
 ## 4. Requirements
 - Python 3.11+
@@ -34,6 +34,8 @@ cp .env.example .env
 docker compose up -d db
 cd backend
 python3 -m pip install -r requirements.txt
+python3 manage.py init_bookstore_schema   # creates the tables only if they do not exist
+python3 manage.py migrate
 python3 manage.py runserver
 ```
 
@@ -66,8 +68,7 @@ through `.env`; `DB_URL` may use the original JDBC form or a standard PostgreSQL
    python3 manage.py runserver
    ```
 
-   The existing schema is managed by the SQL migrations in `database/sql` and
-   `backend/src/main/resources/db/migration`. The Django models use those tables directly.
+   The schema comes from the SQL files in `backend/store/sql`. The Django models use those tables directly.
 5. In Supabase **SQL Editor**, confirm the tables were created:
 
    ```sql
@@ -87,59 +88,92 @@ python3 manage.py runserver
 ```
 Open http://localhost:8000
 
-### Search the catalog by cover image
+The first OCR request loads the models (about 10 seconds; the first time ever it also
+downloads about 150 MB). To do that in advance, run `python3 manage.py prepare_ocr_models`.
 
-Run the FA-YOLOCR Flask service from its project folder on port 5000. When Django runs
-directly on the same host, its default `OCR_API_URL` is `http://127.0.0.1:5000`. On
-`/books`, upload a JPEG, PNG, or WebP cover (up to 9 MiB). Django sends it to
-`POST /api/v1/ocr`, reads `title_estimate`, and returns the closest active catalog titles.
-The returned match score is text similarity, not a probability that OCR is correct.
-
-The Django endpoint is `POST /api/v1/books/image-search` with a multipart `image` field.
-For example:
-
+For anything other than development use gunicorn with **one** worker, because every worker
+loads its own copy of the OCR models (about 1 GB of RAM):
 ```bash
-curl -s -c /tmp/anbookstore-cookies.txt http://localhost:8000/books >/dev/null
-CSRF_TOKEN=$(awk '$6 == "csrftoken" { print $7 }' /tmp/anbookstore-cookies.txt)
-curl -b /tmp/anbookstore-cookies.txt \
-  -H "X-CSRFToken: $CSRF_TOKEN" \
-  -F 'image=@book-cover.jpg' \
-  http://localhost:8000/api/v1/books/image-search
+python3 manage.py collectstatic --noinput
+OCR_PRELOAD=true gunicorn bookstore_project.wsgi:application --workers 1 --worker-class gthread --threads 8 --timeout 180
 ```
 
-The OCR service must be reachable from the Django process. If Django runs in Docker,
-set `OCR_API_URL` in `.env` to the OCR container's reachable hostname and port rather
-than `127.0.0.1`.
+### REST API
+
+Base path `/api/v1`. Errors are always `{"code": "...", "message": "..."}`.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | Liveness, and OCR state (`not_loaded`, `loading`, `ready`, `failed`) |
+| `GET /books` | Search. `q`, `categoryId`, `authorId`, `publisherId`, `minPrice`, `maxPrice`, `inStock`, `sort`, `page` (from 0), `size` (10/20/50/100) |
+| `GET /books/{id}`, `GET /books/{id}/reviews` | Book details and reviews |
+| `POST /books/image-search` | Find books from a cover photo (multipart field `image`) |
+| `POST /ocr` | Full OCR output for an image, including each model's reading |
+| `GET /categories`, `/authors`, `/publishers` | Filter values |
+| `GET /recommendations` | Suggested books |
+| `GET /reports/categories` | Sales by category; admin session required |
+
+```bash
+curl 'http://localhost:8000/api/v1/books?q=gia&inStock=true'
+curl -F 'image=@book-cover.jpg' http://localhost:8000/api/v1/books/image-search
+```
+
+Images may be JPEG, PNG or WebP, up to 9 MiB and 12 megapixels. OCR handles one image at a
+time; when too many are waiting the API answers 503 with `Retry-After`. A match score is text
+similarity from 0 to 100, not a probability.
+
+### OCR architecture
+
+`backend/ocr` is the FA-YOLOCR pipeline running inside Django: PaddleOCR text detection (or a
+fine-tuned YOLO11n with `OCR_DETECTOR=yolo` and `OCR_YOLO_WEIGHTS`), perspective-corrected
+crops, VietOCR + PaddleOCR + EasyOCR on every crop, then fuzzy fusion of rank-calibrated
+confidence, agreement and crop quality. `store/catalog.py` matches the result to the catalog.
 
 Optional: load 50 real books (NXB Kim Đồng catalog; safe to run more than once). Run it from the
-repository root after the app has started once, so Flyway has created the tables:
+repository root after `init_bookstore_schema`:
 ```bash
 psql -h localhost -U bookstore -d bookstore -f database/sql/sample_books.sql
 ```
 Replace `bookstore` after `-U` with your `DB_USERNAME` if it is different.
 
-The sample books get cover images from `backend/src/main/resources/static/images/covers/`.
+The sample books get cover images from `backend/static/images/covers/`.
 If your database already had the sample books before the covers were added (for example the
 Supabase database), run `database/sql/sample_book_covers.sql` once, with `psql` or in the
 Supabase SQL Editor. It only fills books that have no cover yet.
+
+### Scheduled jobs
+
+Django has no built-in scheduler, so cron runs these commands. They read `.env` themselves:
+```cron
+*/15 * * * * cd /path/to/AnBookstore/backend && python3 manage.py cancel_expired_orders >> /tmp/anbookstore-jobs.log 2>&1
+0 8 * * *    cd /path/to/AnBookstore/backend && python3 manage.py check_low_stock >> /tmp/anbookstore-jobs.log 2>&1
+```
+`cancel_expired_orders` cancels orders that have been Pending for more than 24 hours and returns
+their books to stock. Before the first run, see what it would do with `--dry-run`. With Docker use
+`docker compose exec -T app python manage.py <command>`.
 
 ## 8. Run tests
 ```bash
 cd backend
 python3 manage.py test
 ```
+Tests create a temporary `test_...` database and need `DB_URL` to point to a **local** PostgreSQL.
+Without `DB_URL`, the tests that need PostgreSQL are skipped.
 
 ## 9. Known limitations
 - Catalog cover images are stored on local disk (`uploads/covers` by default). Docker Compose
   uses a named volume; Render needs a persistent disk or an object-storage service for durable
   uploads across redeployments.
-- Catalog/review schema additions are in Flyway migration V4. Sample books are in
+- Catalog/review schema additions are in `backend/store/sql/V4__catalog_review.sql`. Sample books are in
   `database/sql/sample_books.sql`; demo customers, orders and reviews have not yet been added.
 
 ## 10. Demo link
 (to be updated after deploying to Render)
 
 ## 11. Test accounts
+Set the three `TEST_..._PASSWORD` variables in `.env`, then run `python3 manage.py create_test_accounts`.
+Use the passwords below only on a local machine, because this file is public.
+
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@test.com | Admin123! |

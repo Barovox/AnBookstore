@@ -1,0 +1,42 @@
+// Cover search on /books. Kept out of the template because the CSP blocks inline scripts.
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("image-book-search");
+  if (!form) return;
+  const status = document.getElementById("image-search-status");
+  const results = document.getElementById("image-search-results");
+  const button = form.querySelector("button[type=submit]");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "Reading cover text...";
+    results.replaceChildren();
+    button.disabled = true;
+    try {
+      const response = await fetch(form.dataset.apiUrl, {method: "POST", body: new FormData(form)});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not search this image.");
+      status.textContent = data.title_estimate
+        ? `Detected title: ${data.title_estimate}`
+        : "No title was detected on this cover.";
+      for (const match of data.matches) {
+        const item = document.createElement("li");
+        item.className = "list-group-item d-flex justify-content-between align-items-center";
+        const link = document.createElement("a");
+        link.href = match.url;
+        link.textContent = match.title;
+        const score = document.createElement("span");
+        score.className = "badge text-bg-secondary";
+        score.textContent = `${match.score}% match`;
+        item.append(link, score);
+        results.append(item);
+      }
+      if (data.title_estimate && data.matches.length === 0) {
+        status.textContent += " No matching books are currently in the catalog.";
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+});

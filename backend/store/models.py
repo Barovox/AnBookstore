@@ -21,6 +21,9 @@ class Publisher(ExistingTable):
     class Meta(ExistingTable.Meta):
         db_table = "publisher"
 
+    def __str__(self):
+        return self.name
+
 
 class Category(ExistingTable):
     id = models.BigAutoField(primary_key=True, db_column="category_id")
@@ -32,6 +35,9 @@ class Category(ExistingTable):
     class Meta(ExistingTable.Meta):
         db_table = "category"
         ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class Author(ExistingTable):
@@ -50,6 +56,9 @@ class Author(ExistingTable):
     @property
     def full_name(self):
         return f"{self.last_name} {self.first_name}"
+
+    def __str__(self):
+        return self.full_name
 
 
 class Book(ExistingTable):
@@ -79,7 +88,10 @@ class Book(ExistingTable):
 
 
 class BookAuthor(ExistingTable):
-    book = models.ForeignKey(Book, on_delete=models.CASCADE, db_column="book_id")
+    # The table's key is (book_id, author_id) and it has no id column. Django 4.2 has no
+    # composite keys, so book is declared as the key only to stop Django selecting "id".
+    # A row is not identified by pk: filter by both columns and never call save() to update.
+    book = models.ForeignKey(Book, primary_key=True, on_delete=models.CASCADE, db_column="book_id")
     author = models.ForeignKey(Author, on_delete=models.RESTRICT, db_column="author_id")
     author_order = models.SmallIntegerField(default=1)
     contribution = models.CharField(max_length=50, default="Author")
@@ -142,6 +154,24 @@ class Employee(ExistingTable):
     @property
     def full_name(self):
         return f"{self.last_name} {self.first_name}"
+
+
+class AccountView(ExistingTable):
+    """Read-only database view over customer and employee."""
+
+    key = models.CharField(max_length=30, primary_key=True, db_column="account_key")
+    account_type = models.CharField(max_length=20)
+    account_id = models.BigIntegerField()
+    full_name = models.CharField(max_length=201)
+    email = models.CharField(max_length=254)
+    phone = models.CharField(max_length=30, null=True)
+    role = models.CharField(max_length=20)
+    is_active = models.BooleanField()
+    created_at = models.DateTimeField()
+    locked_until = models.DateTimeField(null=True)
+
+    class Meta(ExistingTable.Meta):
+        db_table = "account_view"
 
 
 class LoginLock(ExistingTable):
@@ -232,7 +262,8 @@ class SalesOrder(ExistingTable):
 
 
 class OrderDetail(ExistingTable):
-    order = models.ForeignKey(SalesOrder, on_delete=models.CASCADE, db_column="order_id")
+    # Composite key (order_id, book_id): see BookAuthor.
+    order = models.ForeignKey(SalesOrder, primary_key=True, on_delete=models.CASCADE, db_column="order_id")
     book = models.ForeignKey(Book, on_delete=models.PROTECT, db_column="book_id")
     quantity = models.IntegerField()
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)

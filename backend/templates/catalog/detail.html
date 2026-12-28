@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load bookstore %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block content %}
 <div class="row g-4">
@@ -9,13 +10,13 @@
     <p><strong>Author:</strong> {{ authorNames }}</p><p><strong>Publisher:</strong> {{ item.publisher.name }}</p>
     {% if item.isbn %}<p><strong>ISBN:</strong> {{ item.isbn }}</p>{% endif %}
     {% if item.publication_date %}<p><strong>Publication date:</strong> {{ item.publication_date }}</p>{% endif %}
-    <p class="h3 text-primary fw-bold">{{ item.list_price }} VND</p>
+    <p class="h3 text-primary fw-bold">{{ item.list_price|grouped }} VND</p>
     <p class="{% if availableStock > 0 %}text-success{% else %}text-danger{% endif %}">{% if availableStock > 0 %}In stock: {{ availableStock }}{% else %}Out of stock{% endif %}</p>
     {% if availableStock > 0 %}
     <form action="/cart/add" method="post" class="d-flex gap-2 mb-3">{% csrf_token %}<input type="hidden" name="bookId" value="{{ item.id }}"><input class="form-control" style="max-width:100px" type="number" name="quantity" value="1" min="1" max="{{ availableStock }}"><button class="btn btn-primary" type="submit">Add to cart</button></form>
     {% endif %}
     {% if request.session.role == "CUSTOMER" %}<form action="/wishlist/{{ item.id }}/add" method="post">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Add to wishlist</button></form>{% endif %}
-    <p class="mt-4 text-secondary" style="white-space:pre-line">{{ item.description }}</p>
+    <p class="mt-4 text-secondary" style="white-space:pre-line">{{ item.description|default:"" }}</p>
   </div>
 </div>
 <section class="mt-5"><h2 class="h3">Reader reviews</h2>

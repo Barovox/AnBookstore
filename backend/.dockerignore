@@ -1,0 +1,10 @@
+src/
+pom.xml
+target/
+db.sqlite3
+uploads/
+staticfiles/
+ocr_models/
+**/__pycache__/
+.DS_Store
+.env

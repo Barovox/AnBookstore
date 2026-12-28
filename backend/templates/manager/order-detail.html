@@ -1,3 +1,31 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Update order', ~{::main})}"><main>
-<div class="page-heading"><p class="eyebrow">MANAGER</p><h1 th:text="'Order #' + ${order.id}"></h1></div><div class="row g-4"><div class="col-lg-7"><div class="surface p-4"><h2 class="h5">Order items</h2><div class="table-responsive"><table class="table"><thead><tr><th>Book</th><th>Quantity</th><th>Unit price</th></tr></thead><tbody><tr th:each="d : ${details}"><td th:text="${d.title}"></td><td th:text="${d.quantity}"></td><td th:text="${#numbers.formatDecimal(d.unitPrice,0,'COMMA',0,'POINT')} + ' VND'"></td></tr></tbody></table></div></div></div><div class="col-lg-5"><div class="surface p-4"><h2 class="h5">Order information</h2><p th:text="${order.customer.fullName} + ' (' + ${order.customer.email} + ')' "></p><p th:text="${order.recipientName} + ' - ' + ${order.recipientPhone}"></p><p th:text="${order.shippingAddress} + ', ' + ${order.shippingCity}"></p><p>Current status: <strong th:text="${order.status}"></strong></p><form th:action="@{/manager/orders/{id}/status(id=${order.id})}" method="post"><label class="form-label">Change status</label><select class="form-select mb-3" name="status"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s==order.status}"></option></select><button class="btn btn-primary w-100">Update status</button></form><a class="btn btn-outline-secondary w-100 mt-2" th:href="@{/manager/orders}">Back</a></div></div></div>
-</main></html>
+{% extends "base.html" %}
+{% load bookstore %}
+{% block title %}Update order{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">MANAGER</p><h1>Order #{{ order.pk }}</h1></div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="surface p-4"><h2 class="h5">Order items</h2>
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th>Book</th><th>Quantity</th><th>Unit price</th></tr></thead>
+      <tbody>{% for detail in details %}<tr>
+        <td><a class="text-dark" href="{% url 'book_detail' detail.book_id %}">{{ detail.book.title }}</a></td>
+        <td>{{ detail.quantity }}</td><td>{{ detail.unit_price|grouped }} VND</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  <div class="col-lg-5"><div class="surface p-4"><h2 class="h5">Order information</h2>
+    <p>{{ order.customer.full_name }} ({{ order.customer.email }})</p>
+    <p>{{ order.recipient_name }} - {{ order.recipient_phone }}</p>
+    <p>{{ order.shipping_address }}, {{ order.shipping_city }}</p>
+    {% if order.customer_note %}<p class="text-muted">Note: {{ order.customer_note }}</p>{% endif %}
+    <p>Current status: <strong>{{ order.order_status }}</strong></p>
+    {% if statuses %}
+    <form action="{% url 'manager_order_status' order.pk %}" method="post">{% csrf_token %}
+      <label class="form-label" for="status">Change status</label>
+      <select class="form-select mb-3" id="status" name="status">{% for status in statuses %}<option>{{ status }}</option>{% endfor %}</select>
+      <button class="btn btn-primary w-100">Update status</button></form>
+    {% endif %}
+    <a class="btn btn-outline-secondary w-100 mt-2" href="/manager/orders">Back</a>
+  </div></div>
+</div>
+{% endblock %}

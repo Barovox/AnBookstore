@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load bookstore %}
 {% block title %}Checkout{% endblock %}
 {% block content %}
 <h1 class="h2 mb-3">Checkout</h1>
@@ -11,6 +12,6 @@
 <div class="col-md-4"><label class="form-label">Postal code</label><input class="form-control" name="shippingPostal"></div>
 <div class="col-md-4"><label class="form-label">Country</label><input class="form-control" name="shippingCountry" value="Vietnam"></div>
 <div class="col-12"><label class="form-label">Customer note</label><textarea class="form-control" name="customerNote"></textarea></div>
-</div><div class="d-flex justify-content-between align-items-center mt-4"><strong>Subtotal: {{ subtotal }} VND</strong><button class="btn btn-primary" type="submit">Place order</button></div>
+</div><div class="d-flex justify-content-between align-items-center mt-4"><strong>Subtotal: {{ subtotal|grouped }} VND</strong><button class="btn btn-primary" type="submit">Place order</button></div>
 </form>
 {% endblock %}

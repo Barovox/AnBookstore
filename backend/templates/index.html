@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load bookstore %}
 {% block title %}Home{% endblock %}
 {% block content %}
 <section class="hero-panel mb-5 p-5">
@@ -18,7 +19,7 @@
       <div class="p-3">
         <div class="small text-muted">{{ book.category.name }}</div>
         <h3 class="h6"><a class="text-dark text-decoration-none" href="/books/{{ book.id }}">{{ book.title }}</a></h3>
-        <div class="fw-bold text-primary">{{ book.list_price }} VND</div>
+        <div class="fw-bold text-primary">{{ book.list_price|grouped }} VND</div>
       </div>
     </article>
   </div>

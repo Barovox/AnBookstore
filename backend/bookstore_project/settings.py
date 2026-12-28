@@ -2,13 +2,23 @@ import os
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .env import load_env
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_env(BASE_DIR / ".env", BASE_DIR.parent / ".env")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "development-only-change-this-secret")
 DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "*").split(",") if h.strip()]
-OCR_API_URL = os.getenv("OCR_API_URL", "http://127.0.0.1:5000")
-OCR_API_TIMEOUT_SECONDS = float(os.getenv("OCR_API_TIMEOUT_SECONDS", "90"))
+
+# OCR runs inside this process; see ocr/service.py.
+OCR_DETECTOR = os.getenv("OCR_DETECTOR", "paddle")
+OCR_DEVICE = os.getenv("OCR_DEVICE", "cpu")
+OCR_MODEL_DIR = Path(os.getenv("OCR_MODEL_DIR", str(BASE_DIR / "ocr_models")))
+OCR_YOLO_WEIGHTS = os.getenv("OCR_YOLO_WEIGHTS", "")
+OCR_MAX_PENDING = int(os.getenv("OCR_MAX_PENDING", "3"))
+OCR_PRELOAD = os.getenv("OCR_PRELOAD", "false").lower() == "true"
+
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 INSTALLED_APPS = [
@@ -18,11 +28,14 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "ocr",
     "store",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -85,9 +98,22 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "/uploads/"
+MEDIA_URL = "/uploads/covers/"
 MEDIA_ROOT = Path(os.getenv("APP_FILE_STORAGE_COVERS_DIR", str(BASE_DIR / "uploads" / "covers")))
 
+REST_FRAMEWORK = {
+    # Sign-in uses the application's own session keys, not django.contrib.auth.
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_THROTTLE_RATES": {"ocr": os.getenv("OCR_RATE_LIMIT", "20/min")},
+    "EXCEPTION_HANDLER": "store.api.errors.api_exception_handler",
+}
+
+# BookAuthor and OrderDetail map composite-key tables; see store/models.py.
+SILENCED_SYSTEM_CHECKS = ["fields.W342"]
+
+TEST_RUNNER = "bookstore_project.test_runner.BookstoreTestRunner"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

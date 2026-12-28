@@ -1,5 +1,14 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Purchased books', ~{::main})}"><main>
+{% extends "base.html" %}
+{% block title %}Purchased books{% endblock %}
+{% block content %}
 <div class="page-heading"><p class="eyebrow">PURCHASE HISTORY</p><h1>Purchased books</h1></div>
-<div class="row g-4" th:if="${!#lists.isEmpty(books)}"><div class="col-6 col-md-4 col-lg-3" th:each="book : ${books}"><article class="book-card h-100"><a class="book-cover" th:href="@{/books/{id}(id=${book.id})}"><img th:if="${book.coverImageUrl != null}" th:src="${book.coverImageUrl}" th:alt="${book.title}"><span th:if="${book.coverImageUrl == null}">AN BOOKSTORE</span></a><div class="p-3"><h2 class="h6" th:text="${book.title}"></h2><div class="small text-muted" th:text="${book.categoryName}"></div><a class="btn btn-outline-primary btn-sm mt-3" th:href="@{/books/{id}(id=${book.id})}">View book / Review</a></div></article></div></div>
-<div class="empty-state" th:if="${#lists.isEmpty(books)}">You have no delivered books yet.</div>
-</main></html>
+{% if books %}
+<div class="row g-4">{% for book in books %}
+  <div class="col-6 col-md-4 col-lg-3"><article class="book-card h-100">
+    <a class="book-cover" href="{% url 'book_detail' book.pk %}">{% if book.cover_image_url %}<img src="{{ book.cover_image_url }}" alt="{{ book.title }}">{% else %}<span>AN BOOKSTORE</span>{% endif %}</a>
+    <div class="p-3"><h2 class="h6">{{ book.title }}</h2><div class="small text-muted">{{ book.category.name }}</div>
+      <a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'book_detail' book.pk %}">View book / Review</a></div>
+  </article></div>
+{% endfor %}</div>
+{% else %}<div class="empty-state">You have no delivered books yet.</div>{% endif %}
+{% endblock %}
