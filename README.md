@@ -25,17 +25,30 @@ change so they cannot keep using stale permissions.
 Python 3.12 · Django 4.2 · Django REST framework · PaddleOCR, VietOCR, EasyOCR · Django sessions · Bootstrap 5 · PostgreSQL 16 · OpenPyXL · Chart.js 4
 
 ## 4. Requirements
-- Python 3.11+
-- PostgreSQL 14+ or Docker
+- Python 3.9 to 3.12 (the OCR libraries do not support newer versions)
+- Docker Desktop, for the local PostgreSQL database
+- About 4 GB of free disk space and 2 GB of free RAM
 
 ## 5. Setup
+macOS and Linux, one command:
+```bash
+./run_local.sh
+```
+It creates `.env`, installs the libraries, starts the database, loads the 50 sample books and the
+test accounts, downloads the OCR models and opens the site on http://localhost:8000/books.
+The first run takes several minutes. Run the same command to start the app again later.
+
+The same steps by hand (on Windows use `copy` instead of `cp`, and `python` instead of `python3`):
 ```bash
 cp .env.example .env
-docker compose up -d db
+docker compose up -d --wait db
 cd backend
 python3 -m pip install -r requirements.txt
 python3 manage.py init_bookstore_schema   # creates the tables only if they do not exist
 python3 manage.py migrate
+python3 manage.py load_sample_books       # only if the catalog is empty
+python3 manage.py create_test_accounts
+python3 manage.py prepare_ocr_models
 python3 manage.py runserver
 ```
 
@@ -133,7 +146,7 @@ confidence, agreement and crop quality. `store/catalog.py` matches the result to
 Optional: load 50 real books (NXB Kim Đồng catalog; safe to run more than once). Run it from the
 repository root after `init_bookstore_schema`:
 ```bash
-psql -h localhost -U bookstore -d bookstore -f database/sql/sample_books.sql
+psql -h localhost -p 5439 -U bookstore -d bookstore -f database/sql/sample_books.sql
 ```
 Replace `bookstore` after `-U` with your `DB_USERNAME` if it is different.
 

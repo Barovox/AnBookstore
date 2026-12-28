@@ -13,8 +13,12 @@ document.addEventListener("DOMContentLoaded", () => {
     button.disabled = true;
     try {
       const response = await fetch(form.dataset.apiUrl, {method: "POST", body: new FormData(form)});
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Could not search this image.");
+      // A proxy answers without JSON when the app behind it crashed, restarted or timed out.
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) {
+        throw new Error(data?.message
+          || `The server stopped before it could answer (HTTP ${response.status}). Please try again in a minute.`);
+      }
       status.textContent = data.title_estimate
         ? `Detected title: ${data.title_estimate}`
         : "No title was detected on this cover.";
