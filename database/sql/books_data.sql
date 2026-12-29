@@ -86,12 +86,12 @@ INSERT INTO bookstore.publisher (publisher_id, publisher_name, email, phone, web
 	(2, 'NXB Kim Đồng', NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-12 20:14:33.67956+07') ON CONFLICT DO NOTHING;
 
 INSERT INTO bookstore.book (book_id, isbn, title, subtitle, description, publisher_id, category_id, publication_date, edition, language, page_count, format, list_price, weight_grams, cover_image_url, is_active, created_at, updated_at, version) OVERRIDING SYSTEM VALUE VALUES
-	(1, NULL, 'Mắt biếc', NULL, NULL, 1, 1, NULL, NULL, 'Vietnamese', NULL, NULL, 110000.00, NULL, NULL, true, '2026-12-12 20:14:33.68288+07', '2026-12-12 20:14:33.68288+07', 0),
-	(2, NULL, 'Số đỏ', NULL, NULL, 1, 1, NULL, NULL, 'Vietnamese', NULL, NULL, 85000.00, NULL, NULL, true, '2026-12-12 20:14:33.68288+07', '2026-12-12 20:14:33.68288+07', 0),
-	(3, NULL, 'Nhà giả kim', NULL, NULL, 1, 1, NULL, NULL, 'Vietnamese', NULL, NULL, 79000.00, NULL, NULL, true, '2026-12-12 20:14:33.68288+07', '2026-12-12 20:14:33.68288+07', 0),
-	(4, NULL, 'Cha giàu cha nghèo', NULL, NULL, 1, 2, NULL, NULL, 'Vietnamese', NULL, NULL, 150000.00, NULL, NULL, true, '2026-12-12 20:14:33.68288+07', '2026-12-12 20:14:33.68288+07', 0),
-	(5, NULL, 'Dế Mèn phiêu lưu ký', NULL, NULL, 2, 3, NULL, NULL, 'Vietnamese', NULL, NULL, 45000.00, NULL, NULL, true, '2026-12-12 20:14:33.68288+07', '2026-12-12 20:14:33.68288+07', 0),
-	(6, NULL, 'Lược sử thời gian', NULL, NULL, 1, 4, NULL, NULL, 'Vietnamese', NULL, NULL, 120000.00, NULL, NULL, true, '2026-12-12 20:14:33.68288+07', '2026-12-12 20:14:33.68288+07', 0),
+	(1, NULL, 'Mắt biếc', NULL, NULL, 1, 1, NULL, NULL, 'Vietnamese', NULL, NULL, 110000.00, NULL, '/images/covers/mat-biec.jpg', true, '2026-12-12 20:14:33.68288+07', '2026-12-29 09:30:09.013508+07', 0),
+	(2, NULL, 'Số đỏ', NULL, NULL, 1, 1, NULL, NULL, 'Vietnamese', NULL, NULL, 85000.00, NULL, '/images/covers/so-do.jpg', true, '2026-12-12 20:14:33.68288+07', '2026-12-29 09:30:09.013508+07', 0),
+	(3, NULL, 'Nhà giả kim', NULL, NULL, 1, 1, NULL, NULL, 'Vietnamese', NULL, NULL, 79000.00, NULL, '/images/covers/nha-gia-kim.jpg', true, '2026-12-12 20:14:33.68288+07', '2026-12-29 09:30:09.013508+07', 0),
+	(4, NULL, 'Cha giàu cha nghèo', NULL, NULL, 1, 2, NULL, NULL, 'Vietnamese', NULL, NULL, 150000.00, NULL, '/images/covers/cha-giau-cha-ngheo.jpg', true, '2026-12-12 20:14:33.68288+07', '2026-12-29 09:30:09.013508+07', 0),
+	(5, NULL, 'Dế Mèn phiêu lưu ký', NULL, NULL, 2, 3, NULL, NULL, 'Vietnamese', NULL, NULL, 45000.00, NULL, '/images/covers/de-men-phieu-luu-ky.jpg', true, '2026-12-12 20:14:33.68288+07', '2026-12-29 09:30:09.013508+07', 0),
+	(6, NULL, 'Lược sử thời gian', NULL, NULL, 1, 4, NULL, NULL, 'Vietnamese', NULL, NULL, 120000.00, NULL, '/images/covers/luoc-su-thoi-gian.jpg', true, '2026-12-12 20:14:33.68288+07', '2026-12-29 09:30:09.013508+07', 0),
 	(47, '978-604-2-36841-4', 'Cuốn sách lớn đầu tiên của tớ - Đại dương', NULL, NULL, 2, 9, NULL, NULL, 'Vietnamese', 128, 'Hardcover', 150000.00, 480, '/images/covers/978-604-2-36841-4.jpg', true, '2026-12-12 20:45:43.291593+07', '2026-12-19 09:41:09.29203+07', 0),
 	(48, '978-604-2-36835-3', 'Cuốn sách lớn đầu tiên của tớ - Vũ trụ', NULL, NULL, 2, 9, NULL, NULL, 'Vietnamese', 128, 'Hardcover', 150000.00, 480, '/images/covers/978-604-2-36835-3.jpg', true, '2026-12-12 20:45:43.291593+07', '2026-12-19 09:41:09.29203+07', 0),
 	(49, '978-604-2-03328-2', 'Mười vạn câu hỏi vì sao - Bí ẩn cơ thể người', NULL, NULL, 2, 9, NULL, NULL, 'Vietnamese', 140, 'Paperback', 45000.00, 185, '/images/covers/978-604-2-03328-2.jpg', true, '2026-12-12 20:45:43.291593+07', '2026-12-19 09:41:09.29203+07', 0),
